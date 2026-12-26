@@ -1,39 +1,57 @@
 import { useState } from "react";
+import { Link, Navigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Lock, User, Loader2, Home } from "lucide-react";
+import { Lock, User, Loader2, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
-import { Navigate } from "react-router-dom";
-import AdminDashboard from "@/components/admin/AdminDashboard";
 
 const Admin = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [lockedUntil, setLockedUntil] = useState(0);
   const { user, adminUser, loading, signIn } = useAdminAuth();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const now = Date.now();
+    if (now < lockedUntil) {
+      const waitSecs = Math.ceil((lockedUntil - now) / 1000);
+      toast.error(`Terlalu banyak percobaan. Coba lagi dalam ${waitSecs} detik.`);
+      return;
+    }
+
     setIsLoading(true);
-    
-    const { error } = await signIn(email, password);
-    
+
+    const { error } = await signIn(email.trim(), password);
+
     if (error) {
-      toast.error("Email atau password salah");
+      const nextAttempts = failedAttempts + 1;
+      setFailedAttempts(nextAttempts);
+      if (nextAttempts >= 5) {
+        setLockedUntil(Date.now() + 30000);
+        setFailedAttempts(0);
+        toast.error("Terlalu banyak percobaan gagal. Tunggu 30 detik.");
+      } else {
+        toast.error("Email atau password salah");
+      }
     } else {
+      setFailedAttempts(0);
       toast.success("Login berhasil!");
     }
-    
+
     setIsLoading(false);
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin" />
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
   }
@@ -43,78 +61,95 @@ const Admin = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-background to-accent/5 p-4">
-      <Card className="w-full max-w-md border-0 shadow-2xl">
-        <CardContent className="p-8">
-          {/* Logo */}
-          <div className="flex justify-center mb-8">
-            <div className="w-20 h-20 bg-primary rounded-2xl flex items-center justify-center shadow-lg">
-              <Home className="w-10 h-10 text-primary-foreground" aria-label="Wisma Eldorado Logo" />
-            </div>
-          </div>
+    <div className="min-h-screen flex flex-col items-center justify-center bg-secondary/40 px-4 py-12">
+      <div className="w-full max-w-md">
+        <div className="mb-6">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Kembali ke Beranda</span>
+          </Link>
+        </div>
 
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-heading font-bold mb-2 tracking-tight">Admin Portal</h1>
-            <p className="text-foreground/70 font-body">Wisma Eldorado</p>
-          </div>
-
-          <form onSubmit={handleLogin} className="space-y-6">
-            <div>
-              <Label htmlFor="email" className="font-body">Email</Label>
-              <div className="relative mt-2">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground/40" />
-                <Input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10 font-body"
-                  placeholder="Masukkan email"
-                  required
-                />
+        <Card className="w-full border border-border/80 bg-card shadow-xl rounded-2xl">
+          <CardContent className="p-8 sm:p-10">
+            {/* Brand Monogram */}
+            <div className="flex flex-col items-center text-center mb-8">
+              <div className="w-14 h-14 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center font-heading font-bold text-xl tracking-wider shadow-md mb-4">
+                WE
               </div>
+              <h1 className="text-2xl sm:text-3xl font-heading font-bold tracking-tight">
+                Admin Portal
+              </h1>
+              <p className="text-sm text-muted-foreground mt-1">
+                Wisma Eldorado • Waingapu
+              </p>
             </div>
 
-            <div>
-              <Label htmlFor="password" className="font-body">Password</Label>
-              <div className="relative mt-2">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground/40" />
-                <Input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10 font-body"
-                  placeholder="Masukkan password"
-                  required
-                />
+            <form onSubmit={handleLogin} className="space-y-5">
+              <div>
+                <Label htmlFor="email" className="text-sm font-medium">
+                  Email
+                </Label>
+                <div className="relative mt-2">
+                  <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input
+                    id="email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="pl-10 h-12 rounded-xl"
+                    placeholder="Masukkan email admin"
+                    required
+                  />
+                </div>
               </div>
+
+              <div>
+                <Label htmlFor="password" className="text-sm font-medium">
+                  Password
+                </Label>
+                <div className="relative mt-2">
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input
+                    id="password"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="pl-10 h-12 rounded-xl"
+                    placeholder="Masukkan password"
+                    required
+                  />
+                </div>
+              </div>
+
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 font-medium mt-2"
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Memproses...
+                  </>
+                ) : (
+                  "Masuk ke Dashboard"
+                )}
+              </Button>
+            </form>
+
+            <div className="mt-6 pt-5 border-t border-border/70 text-center">
+              <p className="text-xs text-muted-foreground">
+                Akses khusus pengelola Wisma Eldorado
+              </p>
             </div>
-
-            <Button
-              type="submit"
-              size="lg"
-              className="w-full bg-primary hover:bg-primary/90 font-body"
-              disabled={isLoading}
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Memproses...
-                </>
-              ) : (
-                'Login'
-              )}
-            </Button>
-          </form>
-
-          <div className="mt-6 text-center">
-            <p className="text-sm text-foreground/60 font-body">
-              Hanya untuk admin Wisma Eldorado
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 };

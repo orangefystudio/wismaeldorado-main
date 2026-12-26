@@ -1,7 +1,10 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
+import { FadeInView } from "@/components/MotionPrimitives";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { getTranslations } from "@/lib/translations";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -20,22 +23,43 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, ShieldCheck, Wallet, Banknote, QrCode } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 const Booking = () => {
-  const navigate = useNavigate();
+  const { lang } = useLanguage();
+  const t = getTranslations(lang);
+  const [searchParams] = useSearchParams();
   const [checkIn, setCheckIn] = useState<Date>();
   const [checkOut, setCheckOut] = useState<Date>();
   const [roomType, setRoomType] = useState("");
+  const [lastSubmitAt, setLastSubmitAt] = useState(0);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone: "",
     notes: "",
   });
+
+  useEffect(() => {
+    const roomParam = searchParams.get("room");
+    const checkInParam = searchParams.get("checkIn");
+    const checkOutParam = searchParams.get("checkOut");
+
+    if (roomParam && ["deluxe", "standard", "twin"].includes(roomParam)) {
+      setRoomType(roomParam);
+    }
+    if (checkInParam) {
+      const parsedIn = new Date(checkInParam);
+      if (!isNaN(parsedIn.getTime())) setCheckIn(parsedIn);
+    }
+    if (checkOutParam) {
+      const parsedOut = new Date(checkOutParam);
+      if (!isNaN(parsedOut.getTime())) setCheckOut(parsedOut);
+    }
+  }, [searchParams]);
 
   const calculateNights = () => {
     if (checkIn && checkOut) {
@@ -54,20 +78,49 @@ const Booking = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!checkIn || !checkOut || !roomType) {
-      toast.error("Mohon lengkapi semua field yang diperlukan");
+    const now = Date.now();
+    if (now - lastSubmitAt < 5000) {
+      toast.error(
+        lang === "id"
+          ? "Mohon tunggu beberapa detik sebelum mengirim ulang."
+          : "Please wait a few seconds before submitting again."
+      );
+      return;
+    }
+
+    const cleanName = formData.name.trim();
+    const cleanEmail = formData.email.trim();
+    const cleanPhone = formData.phone.replace(/[^\d+\-\s]/g, "").trim();
+
+    if (!cleanName || cleanName.length < 2 || !cleanEmail || !cleanPhone || !checkIn || !checkOut || !roomType) {
+      toast.error(t.bookingPage.toastMissing);
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      toast.error(
+        lang === "id" ? "Format email tidak valid" : "Invalid email format"
+      );
+      return;
+    }
+
+    if (cleanPhone.replace(/\D/g, "").length < 8) {
+      toast.error(
+        lang === "id"
+          ? "Nomor telepon minimal 8 digit"
+          : "Phone number must be at least 8 digits"
+      );
       return;
     }
 
     if (checkOut <= checkIn) {
-      toast.error("Tanggal check-out harus setelah tanggal check-in");
+      toast.error(t.bookingPage.toastDateError);
       return;
     }
 
-    // Here we'll add backend integration later
-    toast.success("Pemesanan berhasil! Kami akan segera menghubungi Anda.");
-    
-    // Reset form
+    setLastSubmitAt(now);
+    toast.success(t.bookingPage.toastSuccess);
+
     setFormData({ name: "", email: "", phone: "", notes: "" });
     setCheckIn(undefined);
     setCheckOut(undefined);
@@ -75,33 +128,33 @@ const Booking = () => {
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-background">
       <Navigation />
 
       {/* Page Header */}
-      <section className="pt-32 pb-16 bg-gradient-to-b from-primary/10 to-background">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="text-5xl md:text-6xl font-heading font-bold mb-6 animate-fade-in">
-            Pesan Kamar
+      <section className="pt-28 pb-10 bg-secondary/50 border-b border-border/70">
+        <FadeInView className="container mx-auto px-4 md:px-6 text-center">
+          <h1 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold tracking-tight mb-3">
+            {t.bookingPage.title}
           </h1>
-          <p className="text-xl text-foreground/80 max-w-3xl mx-auto animate-slide-up">
-            Lengkapi formulir di bawah ini untuk memesan kamar Anda
+          <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
+            {t.bookingPage.subtitle}
           </p>
-        </div>
+        </FadeInView>
       </section>
 
       {/* Booking Form */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
+      <section className="py-14">
+        <div className="container mx-auto px-4 md:px-6">
+          <div className="max-w-5xl mx-auto">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               {/* Form */}
-              <Card className="lg:col-span-2 border-0 shadow-lg">
+              <Card className="lg:col-span-2 border border-border/80 shadow-sm rounded-2xl">
                 <CardContent className="p-8">
                   <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
-                        <Label htmlFor="name">Nama Lengkap *</Label>
+                        <Label htmlFor="name">{t.bookingPage.fullName}</Label>
                         <Input
                           id="name"
                           value={formData.name}
@@ -113,7 +166,7 @@ const Booking = () => {
                         />
                       </div>
                       <div>
-                        <Label htmlFor="email">Email *</Label>
+                        <Label htmlFor="email">{t.bookingPage.email}</Label>
                         <Input
                           id="email"
                           type="email"
@@ -128,7 +181,7 @@ const Booking = () => {
                     </div>
 
                     <div>
-                      <Label htmlFor="phone">Nomor Telepon *</Label>
+                      <Label htmlFor="phone">{t.bookingPage.phone}</Label>
                       <Input
                         id="phone"
                         type="tel"
@@ -143,7 +196,7 @@ const Booking = () => {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
-                        <Label>Tanggal Check-In *</Label>
+                        <Label>{t.bookingPage.checkIn}</Label>
                         <Popover>
                           <PopoverTrigger asChild>
                             <Button
@@ -154,7 +207,7 @@ const Booking = () => {
                               )}
                             >
                               <CalendarIcon className="mr-2 h-4 w-4" />
-                              {checkIn ? format(checkIn, "PPP") : "Pilih tanggal"}
+                              {checkIn ? format(checkIn, "PPP") : t.bookingPage.pickDate}
                             </Button>
                           </PopoverTrigger>
                           <PopoverContent className="w-auto p-0" align="start">
@@ -171,7 +224,7 @@ const Booking = () => {
                       </div>
 
                       <div>
-                        <Label>Tanggal Check-Out *</Label>
+                        <Label>{t.bookingPage.checkOut}</Label>
                         <Popover>
                           <PopoverTrigger asChild>
                             <Button
@@ -182,7 +235,7 @@ const Booking = () => {
                               )}
                             >
                               <CalendarIcon className="mr-2 h-4 w-4" />
-                              {checkOut ? format(checkOut, "PPP") : "Pilih tanggal"}
+                              {checkOut ? format(checkOut, "PPP") : t.bookingPage.pickDate}
                             </Button>
                           </PopoverTrigger>
                           <PopoverContent className="w-auto p-0" align="start">
@@ -200,21 +253,23 @@ const Booking = () => {
                     </div>
 
                     <div>
-                      <Label htmlFor="roomType">Tipe Kamar *</Label>
+                      <Label htmlFor="roomType">{t.bookingPage.roomType}</Label>
                       <Select value={roomType} onValueChange={setRoomType}>
                         <SelectTrigger className="mt-2">
-                          <SelectValue placeholder="Pilih tipe kamar" />
+                          <SelectValue placeholder={t.bookingPage.pickRoom} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="deluxe">Deluxe Room</SelectItem>
-                          <SelectItem value="standard">Standard Room</SelectItem>
-                          <SelectItem value="twin">Twin Room</SelectItem>
+                          <SelectItem value="deluxe">Double</SelectItem>
+                          <SelectItem value="standard">
+                            {lang === "id" ? "Standar" : "Standard"}
+                          </SelectItem>
+                          <SelectItem value="twin">Twin</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
 
                     <div>
-                      <Label htmlFor="notes">Catatan Tambahan</Label>
+                      <Label htmlFor="notes">{t.bookingPage.notes}</Label>
                       <Textarea
                         id="notes"
                         value={formData.notes}
@@ -223,16 +278,16 @@ const Booking = () => {
                         }
                         rows={4}
                         className="mt-2"
-                        placeholder="Permintaan khusus atau catatan lainnya..."
+                        placeholder={t.bookingPage.notesPlaceholder}
                       />
                     </div>
 
                     <Button
                       type="submit"
                       size="lg"
-                      className="w-full bg-accent hover:bg-accent/90 text-accent-foreground"
+                      className="w-full bg-accent hover:bg-accent/90 text-white rounded-xl h-12 font-medium"
                     >
-                      Pesan Sekarang
+                      {t.bookingPage.submit}
                     </Button>
                   </form>
                 </CardContent>
@@ -240,48 +295,54 @@ const Booking = () => {
 
               {/* Summary */}
               <div className="space-y-6">
-                <Card className="border-0 shadow-lg sticky top-24">
-                  <CardContent className="p-6">
-                    <h3 className="text-2xl font-heading font-bold mb-6">
-                      Ringkasan Pesanan
+                <Card className="border-0 bg-primary text-primary-foreground shadow-lg sticky top-24 rounded-2xl">
+                  <CardContent className="p-7">
+                    <h3 className="text-xl font-heading font-bold mb-6">
+                      {t.bookingPage.summaryTitle}
                     </h3>
 
-                    <div className="space-y-4 mb-6 pb-6 border-b border-border">
-                      <div className="flex justify-between">
-                        <span className="text-foreground/70">Tipe Kamar</span>
+                    <div className="space-y-4 mb-6 pb-6 border-b border-white/15">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-white/70">{t.hero.roomType}</span>
                         <span className="font-semibold">
-                          {roomType
-                            ? roomType.charAt(0).toUpperCase() + roomType.slice(1)
+                          {roomType === "deluxe"
+                            ? "Double"
+                            : roomType === "standard"
+                            ? lang === "id"
+                              ? "Standar"
+                              : "Standard"
+                            : roomType === "twin"
+                            ? "Twin"
                             : "-"}
                         </span>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-foreground/70">Check-In</span>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-white/70">{t.hero.checkIn}</span>
                         <span className="font-semibold">
                           {checkIn ? format(checkIn, "dd MMM yyyy") : "-"}
                         </span>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-foreground/70">Check-Out</span>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-white/70">{t.hero.checkOut}</span>
                         <span className="font-semibold">
                           {checkOut ? format(checkOut, "dd MMM yyyy") : "-"}
                         </span>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-foreground/70">Jumlah Malam</span>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-white/70">{t.bookingPage.nightsLabel}</span>
                         <span className="font-semibold">
-                          {calculateNights() || "-"} malam
+                          {calculateNights() || "-"} {t.bookingPage.nightUnit}
                         </span>
                       </div>
                     </div>
 
                     <div className="space-y-2 mb-6">
                       <div className="flex justify-between text-sm">
-                        <span className="text-foreground/70">Harga per malam</span>
+                        <span className="text-white/70">{t.bookingPage.ratePerNight}</span>
                         <span>Rp250.000</span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <span className="text-foreground/70">Subtotal</span>
+                        <span className="text-white/70">{t.bookingPage.subtotal}</span>
                         <span>
                           {calculateTotal()
                             ? `Rp${calculateTotal().toLocaleString("id-ID")}`
@@ -290,12 +351,12 @@ const Booking = () => {
                       </div>
                     </div>
 
-                    <div className="pt-6 border-t border-border">
+                    <div className="pt-6 border-t border-white/15">
                       <div className="flex justify-between items-center">
-                        <span className="text-lg font-heading font-semibold">
-                          Total
+                        <span className="text-base font-heading font-semibold">
+                          {t.bookingPage.total}
                         </span>
-                        <span className="text-2xl font-heading font-bold text-primary">
+                        <span className="text-2xl font-heading font-semibold text-accent">
                           {calculateTotal()
                             ? `Rp${calculateTotal().toLocaleString("id-ID")}`
                             : "-"}
@@ -303,11 +364,30 @@ const Booking = () => {
                       </div>
                     </div>
 
-                    <div className="mt-6 p-4 bg-muted/50 rounded-lg">
-                      <p className="text-sm text-foreground/70">
-                        💳 Pembayaran dapat dilakukan saat check-in atau transfer
-                        terlebih dahulu
+                    {/* Easy Payment Options */}
+                    <div className="mt-6 pt-5 border-t border-white/15 space-y-2.5">
+                      <p className="text-xs font-semibold text-white/90 flex items-center gap-1.5">
+                        <ShieldCheck className="w-4 h-4 text-accent" />
+                        <span>
+                          {lang === "id"
+                            ? "Pembayaran Mudah & Aman"
+                            : "Easy & Secure Payment"}
+                        </span>
                       </p>
+                      <div className="grid grid-cols-3 gap-2 text-[11px] text-white/80">
+                        <div className="flex items-center gap-1.5 bg-white/10 rounded-lg px-2.5 py-1.5">
+                          <Banknote className="w-3.5 h-3.5 text-accent flex-shrink-0" />
+                          <span>{lang === "id" ? "Tunai" : "Cash"}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 bg-white/10 rounded-lg px-2.5 py-1.5">
+                          <Wallet className="w-3.5 h-3.5 text-accent flex-shrink-0" />
+                          <span>Transfer</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 bg-white/10 rounded-lg px-2.5 py-1.5">
+                          <QrCode className="w-3.5 h-3.5 text-accent flex-shrink-0" />
+                          <span>QRIS</span>
+                        </div>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>

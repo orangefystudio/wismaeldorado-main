@@ -1,208 +1,208 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
-import { AirVent, Bath, Wifi, Tv, ParkingCircle, Droplet, Bed } from "lucide-react";
+import {
+  FadeInView,
+  StaggerGrid,
+  StaggerItem,
+  HOTEL_EASE,
+} from "@/components/MotionPrimitives";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { getTranslations } from "@/lib/translations";
+import {
+  AirVent,
+  Bath,
+  Wifi,
+  Tv,
+  ParkingCircle,
+  Droplet,
+  BedDouble,
+  ArrowUpRight,
+} from "lucide-react";
 import roomDeluxe from "@/assets/room-deluxe.jpg";
 import roomStandard from "@/assets/room-standard.jpg";
 import roomTwin from "@/assets/room-twin.jpg";
 
-const Rooms = () => {
-  const rooms = [
-    {
-      name: "Deluxe Room 1",
-      type: "Deluxe",
-      image: roomDeluxe,
-      price: "250.000",
-      description: "Kamar luas dengan tempat tidur queen size dan pemandangan kota",
-    },
-    {
-      name: "Deluxe Room 2",
-      type: "Deluxe",
-      image: roomDeluxe,
-      price: "250.000",
-      description: "Kamar premium dengan desain modern dan fasilitas lengkap",
-    },
-    {
-      name: "Standard Room 1",
-      type: "Standard",
-      image: roomStandard,
-      price: "250.000",
-      description: "Kamar nyaman dengan tempat tidur queen size",
-    },
-    {
-      name: "Standard Room 2",
-      type: "Standard",
-      image: roomStandard,
-      price: "250.000",
-      description: "Kamar cozy dengan semua fasilitas dasar",
-    },
-    {
-      name: "Twin Room 1",
-      type: "Twin",
-      image: roomTwin,
-      price: "250.000",
-      description: "Kamar dengan dua tempat tidur single, cocok untuk teman atau keluarga",
-    },
-    {
-      name: "Twin Room 2",
-      type: "Twin",
-      image: roomTwin,
-      price: "250.000",
-      description: "Ruangan luas dengan dua tempat tidur terpisah",
-    },
-  ];
+const imageById: Record<string, string> = {
+  deluxe: roomDeluxe,
+  standard: roomStandard,
+  twin: roomTwin,
+};
 
-  const features = [
-    { icon: AirVent, label: "AC" },
-    { icon: Bath, label: "Kamar Mandi Pribadi" },
-    { icon: Wifi, label: "Wi-Fi Gratis" },
-    { icon: Tv, label: "TV Kabel" },
-    { icon: Droplet, label: "Air Panas" },
-    { icon: ParkingCircle, label: "Parkir" },
+const featureIcons = [AirVent, Bath, Wifi, Tv, Droplet, ParkingCircle];
+const standardIcons = [AirVent, Bath, Wifi, Tv];
+
+const Rooms = () => {
+  const { lang } = useLanguage();
+  const t = getTranslations(lang);
+  const [filter, setFilter] = useState<string>("all");
+
+  const filteredRooms =
+    filter === "all"
+      ? t.roomsPage.cards
+      : t.roomsPage.cards.filter((r) => r.id === filter);
+
+  const filterTabs = [
+    { key: "all", label: t.roomsPage.filterAll },
+    { key: "deluxe", label: lang === "id" ? "Double" : "Double" },
+    { key: "standard", label: lang === "id" ? "Standar" : "Standard" },
+    { key: "twin", label: "Twin" },
   ];
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-background">
       <Navigation />
 
       {/* Page Header */}
-      <section className="pt-32 pb-16 bg-gradient-to-b from-primary/10 to-background">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="text-5xl md:text-6xl font-heading font-bold mb-6 animate-fade-in">
-            Kamar Kami
+      <section className="pt-28 pb-10 bg-secondary/50 border-b border-border/70">
+        <FadeInView className="container mx-auto px-4 md:px-6 text-center">
+          <h1 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold tracking-tight mb-3">
+            {t.roomsPage.title}
           </h1>
-          <p className="text-xl text-foreground/80 max-w-3xl mx-auto animate-slide-up">
-            Pilih kamar yang sesuai dengan kebutuhan Anda. Semua kamar kami dilengkapi
-            dengan AC dan fasilitas modern untuk kenyamanan maksimal.
+          <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            {t.roomsPage.subtitle}
           </p>
-        </div>
+
+          {/* Filter Pills */}
+          <div className="inline-flex flex-wrap justify-center gap-1.5 p-1.5 rounded-xl bg-background border border-border mt-7">
+            {filterTabs.map((tab) => (
+              <button
+                key={tab.key}
+                onClick={() => setFilter(tab.key)}
+                className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+                  filter === tab.key
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </FadeInView>
       </section>
 
       {/* Rooms Grid */}
       <section className="py-16">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {rooms.map((room, index) => (
-              <Card
-                key={room.name}
-                className="overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-2 animate-scale-in border-0"
-                style={{ animationDelay: `${index * 0.1}s` }}
-              >
-                <div className="relative">
-                  <img
-                    src={room.image}
-                    alt="Tipe Kamar"
-                    className="w-full h-64 object-cover"
-                  />
-                  <div className="absolute top-4 right-4 bg-accent text-accent-foreground px-3 py-1 rounded-full text-sm font-semibold">
-                    {room.type}
-                  </div>
-                </div>
-                <CardContent className="p-6">
-                  <div className="flex items-start justify-between mb-3">
-                    <h3 className="text-2xl font-heading font-semibold">Tipe Kamar</h3>
-                    <Bed className="w-6 h-6 text-primary" />
-                  </div>
-                  <p className="text-foreground/70 mb-4">{room.description}</p>
-
-                  {/* Features Grid */}
-                  <div className="grid grid-cols-3 gap-3 mb-6 pb-6 border-b border-border">
-                    {features.map((feature) => (
-                      <div key={feature.label} className="flex flex-col items-center">
-                        <feature.icon className="w-5 h-5 text-primary mb-1" />
-                        <span className="text-xs text-foreground/60 text-center">
-                          {feature.label}
+        <div className="container mx-auto px-4 md:px-6">
+          <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <AnimatePresence mode="popLayout">
+              {filteredRooms.map((room) => (
+                <motion.div
+                  layout
+                  key={room.name}
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.35, ease: HOTEL_EASE }}
+                >
+                  <Card className="group overflow-hidden border border-border/80 bg-card shadow-sm hover:shadow-md transition-all duration-300 rounded-2xl h-full flex flex-col">
+                    <div className="relative overflow-hidden">
+                      <img
+                        src={imageById[room.id]}
+                        alt={`${room.name} - Wisma Eldorado Waingapu`}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-60 object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute top-3 left-3 bg-background/90 backdrop-blur-sm text-foreground px-3 py-1 rounded-lg text-xs font-medium shadow-sm">
+                        {room.type}
+                      </div>
+                    </div>
+                    <CardContent className="p-6 flex flex-col flex-1">
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <h2 className="text-xl font-heading font-bold tracking-tight">
+                          {room.name}
+                        </h2>
+                        <span className="text-xs text-muted-foreground inline-flex items-center gap-1">
+                          <BedDouble className="w-3.5 h-3.5 text-primary" />
+                          {room.bed}
                         </span>
                       </div>
-                    ))}
-                  </div>
+                      <p className="text-sm text-muted-foreground mb-5 leading-relaxed">
+                        {room.description}
+                      </p>
 
-                  {/* Price and Booking */}
-                  <div className="flex items-end justify-between">
-                    <div>
-                      <span className="text-3xl font-heading font-bold text-primary">
-                        Rp.-
-                      </span>
-                      <span className="text-foreground/60 block text-sm">per malam</span>
-                    </div>
-                    <Button asChild className="bg-accent hover:bg-accent/90">
-                      <Link to="/booking">Pesan</Link>
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                      <div className="grid grid-cols-3 gap-2 mb-6 pb-6 border-b border-border/70">
+                        {t.roomsPage.features.map((label, idx) => {
+                          const Icon = featureIcons[idx];
+                          return (
+                            <div
+                              key={label}
+                              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-secondary/70 text-foreground/80"
+                            >
+                              <Icon className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                              <span className="text-[11px] font-medium truncate">
+                                {label}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      <div className="mt-auto flex items-end justify-between">
+                        <div>
+                          <span className="text-xs text-muted-foreground block">
+                            {t.roomsPage.rateLabel}
+                          </span>
+                          <span className="text-2xl font-heading font-semibold text-primary">
+                            Rp250.000
+                          </span>
+                        </div>
+                        <Button
+                          asChild
+                          className="bg-accent hover:bg-accent/90 text-white rounded-xl px-5 h-11 font-medium"
+                        >
+                          <Link
+                            to={`/booking?room=${room.id}`}
+                            className="inline-flex items-center gap-1"
+                          >
+                            <span>{t.roomsPage.bookBtn}</span>
+                            <ArrowUpRight className="w-4 h-4" />
+                          </Link>
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
         </div>
       </section>
 
-      {/* Facilities Info */}
-      <section className="py-16 bg-muted/50">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
-            <h2 className="text-3xl font-heading font-bold mb-8 text-center">
-              Semua Kamar Dilengkapi Dengan
+      {/* Standards Strip */}
+      <section className="py-16 bg-secondary/40 border-t border-border/70">
+        <div className="container mx-auto px-4 md:px-6 max-w-5xl">
+          <FadeInView className="text-center mb-10">
+            <h2 className="text-2xl md:text-3xl font-heading font-bold">
+              {t.roomsPage.standardsTitle}
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="flex items-start space-x-4 p-4 bg-background rounded-lg">
-                <AirVent className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
-                <div>
-                  <h3 className="font-heading font-semibold mb-1">Air Conditioning</h3>
-                  <p className="text-sm text-foreground/70">
-                    AC dingin di setiap kamar untuk kenyamanan maksimal
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-start space-x-4 p-4 bg-background rounded-lg">
-                <Bath className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
-                <div>
-                  <h3 className="font-heading font-semibold mb-1">Kamar Mandi Pribadi</h3>
-                  <p className="text-sm text-foreground/70">
-                    Kamar mandi dalam dengan air panas tersedia
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-start space-x-4 p-4 bg-background rounded-lg">
-                <Wifi className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
-                <div>
-                  <h3 className="font-heading font-semibold mb-1">Wi-Fi Gratis</h3>
-                  <p className="text-sm text-foreground/70">
-                    Internet cepat dan stabil di seluruh area
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-start space-x-4 p-4 bg-background rounded-lg">
-                <Tv className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
-                <div>
-                  <h3 className="font-heading font-semibold mb-1">TV Kabel</h3>
-                  <p className="text-sm text-foreground/70">
-                    Hiburan dengan berbagai channel TV
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-16 bg-primary text-primary-foreground">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-4xl font-heading font-bold mb-6">
-            Sudah Menemukan Kamar yang Cocok?
-          </h2>
-          <p className="text-xl mb-8 max-w-2xl mx-auto opacity-90">
-            Segera pesan kamar Anda dan nikmati pengalaman menginap yang nyaman
-          </p>
-          <Button
-            asChild
-            size="lg"
-            className="bg-accent hover:bg-accent/90 text-accent-foreground text-lg px-8"
-          >
-            <Link to="/booking">Pesan Sekarang</Link>
-          </Button>
+          </FadeInView>
+          <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {t.roomsPage.standards.map((item, idx) => {
+              const Icon = standardIcons[idx];
+              return (
+                <StaggerItem key={item.title}>
+                  <div className="flex items-start gap-4 p-5 bg-card rounded-2xl border border-border/70">
+                    <div className="w-11 h-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="font-heading font-semibold mb-1">
+                        {item.title}
+                      </h3>
+                      <p className="text-sm text-muted-foreground">{item.desc}</p>
+                    </div>
+                  </div>
+                </StaggerItem>
+              );
+            })}
+          </StaggerGrid>
         </div>
       </section>
 

@@ -1,57 +1,72 @@
+import { lazy, Suspense } from "react";
+import { MotionConfig } from "framer-motion";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AdminAuthProvider } from "@/contexts/AdminAuthContext";
+import { LanguageProvider } from "@/contexts/LanguageContext";
 import usePageTitle from "./hooks/use-page-title";
 import Index from "./pages/Index";
-import Rooms from "./pages/Rooms";
-import Gallery from "./pages/Gallery";
-import Contact from "./pages/Contact";
-import Booking from "./pages/Booking";
-import Admin from "./pages/Admin";
-import AdminDashboard from "./components/admin/AdminDashboard";
-import NotFound from "./pages/NotFound";
+
+const Rooms = lazy(() => import("./pages/Rooms"));
+const Gallery = lazy(() => import("./pages/Gallery"));
+const Contact = lazy(() => import("./pages/Contact"));
+const Booking = lazy(() => import("./pages/Booking"));
+const Admin = lazy(() => import("./pages/Admin"));
+const AdminDashboard = lazy(() => import("./components/admin/AdminDashboard"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
 
-// Component that uses the hook inside Router context
+const PageFallback = () => (
+  <div className="min-h-screen flex items-center justify-center bg-background">
+    <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+  </div>
+);
+
 const AppContent = () => {
   usePageTitle();
-  
+
   return (
-    <Routes>
-      <Route path="/" element={<Index />} />
-      <Route path="/rooms" element={<Rooms />} />
-      <Route path="/gallery" element={<Gallery />} />
-      <Route path="/contact" element={<Contact />} />
-      <Route path="/booking" element={<Booking />} />
-      <Route path="/admin" element={<Admin />} />
-      <Route path="/admin/dashboard" element={<AdminDashboard />} />
-      {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+    <Suspense fallback={<PageFallback />}>
+      <Routes>
+        <Route path="/" element={<Index />} />
+        <Route path="/rooms" element={<Rooms />} />
+        <Route path="/gallery" element={<Gallery />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/booking" element={<Booking />} />
+        <Route path="/admin" element={<Admin />} />
+        <Route path="/admin/dashboard" element={<AdminDashboard />} />
+        {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
   );
 };
 
 const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <AdminAuthProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter
-            future={{
-              v7_startTransition: true,
-              v7_relativeSplatPath: true,
-            }}
-          >
-            <AppContent />
-          </BrowserRouter>
-        </AdminAuthProvider>
-      </TooltipProvider>
+      <LanguageProvider>
+        <MotionConfig reducedMotion="user">
+          <TooltipProvider>
+            <AdminAuthProvider>
+              <Toaster />
+              <Sonner />
+              <BrowserRouter
+                future={{
+                  v7_startTransition: true,
+                  v7_relativeSplatPath: true,
+                }}
+              >
+                <AppContent />
+              </BrowserRouter>
+            </AdminAuthProvider>
+          </TooltipProvider>
+        </MotionConfig>
+      </LanguageProvider>
     </QueryClientProvider>
   );
 };
