@@ -110,8 +110,8 @@ export const AdminAuthProvider = ({ children }: { children: React.ReactNode }) =
     }
 
     const initAuth = async () => {
-      // Restore active admin session if present
-      const stored = sessionStorage.getItem(ADMIN_SESSION_KEY);
+      // Restore active admin session if present (localStorage for installed PWA persistence)
+      const stored = localStorage.getItem(ADMIN_SESSION_KEY);
       if (stored) {
         try {
           const parsed = JSON.parse(stored);
@@ -122,7 +122,7 @@ export const AdminAuthProvider = ({ children }: { children: React.ReactNode }) =
             return;
           }
         } catch {
-          sessionStorage.removeItem(ADMIN_SESSION_KEY);
+          localStorage.removeItem(ADMIN_SESSION_KEY);
         }
       }
 
@@ -163,7 +163,7 @@ export const AdminAuthProvider = ({ children }: { children: React.ReactNode }) =
           setLoading(false);
         }
       } else {
-        const hasSession = Boolean(sessionStorage.getItem(ADMIN_SESSION_KEY));
+        const hasSession = Boolean(localStorage.getItem(ADMIN_SESSION_KEY));
         if (!hasSession) {
           setUser(null);
           setAdminUser(null);
@@ -197,7 +197,7 @@ export const AdminAuthProvider = ({ children }: { children: React.ReactNode }) =
         };
         setUser(adminSessionUser);
         setAdminUser(adminProfile);
-        sessionStorage.setItem(
+        localStorage.setItem(
           ADMIN_SESSION_KEY,
           JSON.stringify({ user: adminSessionUser, adminUser: adminProfile })
         );
@@ -229,7 +229,7 @@ export const AdminAuthProvider = ({ children }: { children: React.ReactNode }) =
   };
 
   const signOut = async () => {
-    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    localStorage.removeItem(ADMIN_SESSION_KEY);
     setUser(null);
     setAdminUser(null);
     try {

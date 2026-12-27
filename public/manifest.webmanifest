@@ -1,15 +1,15 @@
 {
-  "name": "Wisma Eldorado Waingapu",
+  "name": "Wisma Eldorado — Admin & Penginapan",
   "short_name": "Wisma Eldorado",
-  "description": "Penginapan nyaman dan terjangkau di pusat Kota Waingapu, Sumba Timur. Pesan kamar online dengan mudah.",
-  "start_url": "/",
+  "description": "Aplikasi Admin Dashboard & Penginapan Wisma Eldorado Waingapu, Sumba Timur.",
+  "start_url": "/admin",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0B1B2E",
   "theme_color": "#0B1B2E",
   "lang": "id",
-  "categories": ["travel", "hospitality"],
+  "categories": ["business", "hospitality"],
   "icons": [
     {
       "src": "/WismaEldorado-logo.png",
@@ -26,21 +26,21 @@
   ],
   "shortcuts": [
     {
+      "name": "Dashboard Admin",
+      "short_name": "Dashboard",
+      "url": "/admin/dashboard",
+      "icons": [{ "src": "/WismaEldorado-logo.png", "sizes": "512x512" }]
+    },
+    {
+      "name": "Lihat Website",
+      "short_name": "Website",
+      "url": "/",
+      "icons": [{ "src": "/WismaEldorado-logo.png", "sizes": "512x512" }]
+    },
+    {
       "name": "Pesan Kamar",
       "short_name": "Booking",
       "url": "/booking",
-      "icons": [{ "src": "/WismaEldorado-logo.png", "sizes": "512x512" }]
-    },
-    {
-      "name": "Lihat Kamar",
-      "short_name": "Kamar",
-      "url": "/rooms",
-      "icons": [{ "src": "/WismaEldorado-logo.png", "sizes": "512x512" }]
-    },
-    {
-      "name": "Kontak & Lokasi",
-      "short_name": "Kontak",
-      "url": "/contact",
       "icons": [{ "src": "/WismaEldorado-logo.png", "sizes": "512x512" }]
     }
   ]
