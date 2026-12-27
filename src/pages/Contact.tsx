@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { FadeInView } from "@/components/MotionPrimitives";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useSettings } from "@/contexts/SettingsContext";
 import { getTranslations } from "@/lib/translations";
 import {
   Phone,
@@ -18,7 +19,9 @@ import {
 
 const Contact = () => {
   const { lang } = useLanguage();
+  const { settings } = useSettings();
   const t = getTranslations(lang);
+  const waNumber = (settings.whatsapp_number || "6281234567890").replace(/\D/g, "");
 
   return (
     <div className="min-h-screen bg-background">
@@ -71,8 +74,7 @@ const Contact = () => {
                         {t.contactPage.addressTitle}
                       </p>
                       <p className="text-sm text-foreground leading-relaxed">
-                        Jl. Matawai Amahu No.23, Kambajawa, Kec. Kota Waingapu,
-                        Kabupaten Sumba Timur, Nusa Tenggara Tim.
+                        {settings.contact_address}
                       </p>
                     </div>
                   </div>
@@ -86,10 +88,10 @@ const Contact = () => {
                         {t.contactPage.phoneTitle}
                       </p>
                       <a
-                        href="tel:+6281234567890"
+                        href={`tel:${settings.contact_phone.replace(/\s+/g, "")}`}
                         className="text-sm font-medium text-foreground hover:text-primary transition-colors"
                       >
-                        +62 812-3456-7890
+                        {settings.contact_phone}
                       </a>
                     </div>
                   </div>
@@ -103,10 +105,10 @@ const Contact = () => {
                         {t.contactPage.emailTitle}
                       </p>
                       <a
-                        href="mailto:info@wismaeldorado.com"
+                        href={`mailto:${settings.contact_email}`}
                         className="text-sm font-medium text-foreground hover:text-primary transition-colors"
                       >
-                        info@wismaeldorado.com
+                        {settings.contact_email}
                       </a>
                     </div>
                   </div>
@@ -147,7 +149,7 @@ const Contact = () => {
                   className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl h-11 font-medium"
                 >
                   <a
-                    href="https://wa.me/6281234567890"
+                    href={`https://wa.me/${waNumber}`}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -187,7 +189,7 @@ const Contact = () => {
                       {t.contactPage.mapTitle}
                     </h3>
                     <p className="text-xs text-muted-foreground">
-                      Jl. Matawai Amahu No.23, Kambajawa, Kec. Kota Waingapu
+                      {settings.contact_address}
                     </p>
                   </div>
                 </div>

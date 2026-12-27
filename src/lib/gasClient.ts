@@ -42,7 +42,10 @@ export interface SettingsRecord {
   updated_at: string;
   site_title: string;
   site_description: string;
+  seo_keywords: string;
+  hero_title: string;
   contact_phone: string;
+  whatsapp_number: string;
   contact_email: string;
   contact_address: string;
   logo_url: string;
@@ -204,10 +207,14 @@ const SEED_BOOKINGS: BookingRecord[] = [
 const SEED_SETTINGS: SettingsRecord = {
   id: "default-settings",
   updated_at: "2026-12-27T00:00:00.000Z",
-  site_title: "Wisma Eldorado Waingapu",
+  site_title: "Wisma Eldorado | Penginapan Murah di Waingapu, Sumba Timur",
   site_description:
-    "Penginapan dengan 6 kamar ber-AC yang bersih, tenang, dan mudah dijangkau di Kota Waingapu.",
+    "Penginapan dengan 6 kamar ber-AC yang bersih, tenang, dan mudah dijangkau di Kota Waingapu, Sumba Timur. Mulai Rp250.000/malam, dekat Bandara Umbu Mehang Kunda & Bukit Wairinding.",
+  seo_keywords:
+    "penginapan di waingapu, penginapan murah di waingapu, hotel waingapu, penginapan sumba timur, hotel murah sumba timur, wisma sumba, penginapan dekat bandara umbu mehang kunda, penginapan dekat bukit wairinding, pantai walakiri, wisma eldorado waingapu",
+  hero_title: "Wisma Eldorado Waingapu",
   contact_phone: "+62 812-3456-7890",
+  whatsapp_number: "6281234567890",
   contact_email: "info@wismaeldorado.com",
   contact_address:
     "Jl. Matawai Amahu No.23, Kambajawa, Kec. Kota Waingapu, Kabupaten Sumba Timur, Nusa Tenggara Tim.",

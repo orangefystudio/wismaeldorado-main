@@ -4,6 +4,7 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import { FadeInView } from "@/components/MotionPrimitives";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useSettings } from "@/contexts/SettingsContext";
 import { getTranslations } from "@/lib/translations";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -32,6 +33,7 @@ import { toast } from "sonner";
 
 const Booking = () => {
   const { lang } = useLanguage();
+  const { settings } = useSettings();
   const t = getTranslations(lang);
   const [searchParams] = useSearchParams();
   const [checkIn, setCheckIn] = useState<Date>();
@@ -194,7 +196,8 @@ const Booking = () => {
             .filter(Boolean)
             .join("\n");
 
-    const waUrl = `https://wa.me/6281234567890?text=${encodeURIComponent(waMessage)}`;
+    const waNumber = (settings.whatsapp_number || "6281234567890").replace(/\D/g, "");
+    const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(waMessage)}`;
     window.open(waUrl, "_blank", "noopener,noreferrer");
 
     toast.success(

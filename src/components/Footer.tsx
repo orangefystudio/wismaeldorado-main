@@ -2,11 +2,14 @@ import { Link } from "react-router-dom";
 import { Phone, Mail, MapPin, Facebook, Instagram, ArrowUpRight } from "lucide-react";
 import { WismaFooterLogo } from "@/components/BrandLogo";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useSettings } from "@/contexts/SettingsContext";
 import { getTranslations } from "@/lib/translations";
 
 const Footer = () => {
   const { lang } = useLanguage();
+  const { settings } = useSettings();
   const t = getTranslations(lang);
+  const waNumber = (settings.whatsapp_number || "6281234567890").replace(/\D/g, "");
 
   return (
     <footer className="bg-[#0B1B2E] text-[#EAE6DF] pt-16 pb-10 border-t border-white/10">
@@ -20,7 +23,7 @@ const Footer = () => {
             </p>
             <div className="flex items-center gap-3">
               <a
-                href="https://wa.me/6281234567890"
+                href={`https://wa.me/${waNumber}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-full border border-white/15 hover:border-accent hover:text-accent flex items-center justify-center transition-colors"
@@ -78,29 +81,25 @@ const Footer = () => {
               <li className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 text-accent flex-shrink-0 mt-1" />
                 <span className="text-sm text-white/70 leading-relaxed">
-                  Jl. Matawai Amahu No.23, Kambajawa
-                  <br />
-                  Kec. Kota Waingapu, Kabupaten Sumba Timur
-                  <br />
-                  Nusa Tenggara Tim.
+                  {settings.contact_address}
                 </span>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-accent flex-shrink-0" />
                 <a
-                  href="tel:+6281234567890"
+                  href={`tel:${settings.contact_phone.replace(/\s+/g, "")}`}
                   className="text-sm text-white/70 hover:text-white transition-colors"
                 >
-                  +62 812-3456-7890
+                  {settings.contact_phone}
                 </a>
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="w-4 h-4 text-accent flex-shrink-0" />
                 <a
-                  href="mailto:info@wismaeldorado.com"
+                  href={`mailto:${settings.contact_email}`}
                   className="text-sm text-white/70 hover:text-white transition-colors"
                 >
-                  info@wismaeldorado.com
+                  {settings.contact_email}
                 </a>
               </li>
             </ul>

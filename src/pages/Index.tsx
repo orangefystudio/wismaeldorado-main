@@ -31,6 +31,7 @@ import {
   HOTEL_EASE,
 } from "@/components/MotionPrimitives";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useSettings } from "@/contexts/SettingsContext";
 import { getTranslations } from "@/lib/translations";
 import {
   Snowflake,
@@ -74,6 +75,7 @@ const locationIcons = [Store, PlaneTakeoff, Compass];
 const Index = () => {
   const navigate = useNavigate();
   const { lang } = useLanguage();
+  const { settings } = useSettings();
   const t = getTranslations(lang);
 
   const [quickCheckIn, setQuickCheckIn] = useState<Date>();
@@ -104,7 +106,9 @@ const Index = () => {
           animate={{ scale: 1 }}
           transition={{ duration: 12, ease: "easeOut" }}
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url(${heroImage})` }}
+          style={{
+            backgroundImage: `url(${settings.hero_image_url || heroImage})`,
+          }}
         >
           <div className="absolute inset-0 bg-gradient-to-t from-[#161B1F]/85 via-[#161B1F]/45 to-[#161B1F]/30" />
         </motion.div>
@@ -126,7 +130,7 @@ const Index = () => {
               transition={{ duration: 0.65, delay: 0.08, ease: HOTEL_EASE }}
               className="text-4xl sm:text-5xl lg:text-6xl font-heading font-bold text-white tracking-tight leading-[1.12] mb-4"
             >
-              {t.hero.title}
+              {lang === "id" && settings.hero_title ? settings.hero_title : t.hero.title}
             </motion.h1>
 
             <motion.p
@@ -290,7 +294,9 @@ const Index = () => {
                 {t.about.title}
               </h2>
               <p className="text-base text-muted-foreground leading-relaxed mb-4">
-                {t.about.p1}
+                {lang === "id" && settings.about_description
+                  ? settings.about_description
+                  : t.about.p1}
               </p>
               <p className="text-base text-muted-foreground leading-relaxed mb-7">
                 {t.about.p2}
@@ -532,7 +538,11 @@ const Index = () => {
             <h2 className="text-2xl md:text-3xl lg:text-4xl font-heading font-bold tracking-tight mb-2">
               {t.location.title}
             </h2>
-            <p className="text-base text-muted-foreground">{t.location.subtitle}</p>
+            <p className="text-base text-muted-foreground">
+              {lang === "id" && settings.contact_address
+                ? settings.contact_address
+                : t.location.subtitle}
+            </p>
           </FadeInView>
 
           <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-6">

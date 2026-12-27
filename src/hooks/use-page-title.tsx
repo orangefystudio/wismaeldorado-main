@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useLanguage, type Language } from '@/contexts/LanguageContext';
+import { useSettings } from '@/contexts/SettingsContext';
 
 interface RouteSEO {
   title: string;
@@ -70,11 +71,12 @@ const ROUTE_SEO: Record<Language, Record<string, RouteSEO>> = {
 const usePageTitle = () => {
   const location = useLocation();
   const { lang } = useLanguage();
+  const { settings } = useSettings();
 
   useEffect(() => {
     const pathname = location.pathname;
     const isAdmin = pathname.startsWith('/admin');
-    const seo = ROUTE_SEO[lang][pathname] ?? {
+    const baseSeo = ROUTE_SEO[lang][pathname] ?? {
       title: isAdmin
         ? 'Admin Panel | Wisma Eldorado'
         : 'Wisma Eldorado Waingapu - East Sumba',
@@ -85,7 +87,16 @@ const usePageTitle = () => {
       robots: isAdmin ? 'noindex, nofollow' : 'index, follow',
     };
 
-    document.title = seo.title;
+    const title =
+      pathname === '/' && lang === 'id' && settings.site_title
+        ? settings.site_title
+        : baseSeo.title;
+    const description =
+      pathname === '/' && lang === 'id' && settings.site_description
+        ? settings.site_description
+        : baseSeo.description;
+
+    document.title = title;
 
     const setMeta = (name: string, content: string) => {
       let el = document.querySelector(`meta[name="${name}"]`);
@@ -97,8 +108,11 @@ const usePageTitle = () => {
       el.setAttribute('content', content);
     };
 
-    setMeta('description', seo.description);
-    setMeta('robots', seo.robots ?? 'index, follow');
+    setMeta('description', description);
+    if (settings.seo_keywords) {
+      setMeta('keywords', settings.seo_keywords);
+    }
+    setMeta('robots', baseSeo.robots ?? 'index, follow');
 
     let canonical = document.querySelector('link[rel="canonical"]');
     if (!canonical) {
@@ -120,7 +134,7 @@ const usePageTitle = () => {
     } else if (manifestLink) {
       manifestLink.remove();
     }
-  }, [location.pathname, lang]);
+  }, [location.pathname, lang, settings]);
 };
 
 export default usePageTitle;

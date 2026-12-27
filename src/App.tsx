@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AdminAuthProvider } from "@/contexts/AdminAuthContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import { SettingsProvider } from "@/contexts/SettingsContext";
 import { PwaInstallPrompt } from "@/components/PwaInstallPrompt";
 import usePageTitle from "./hooks/use-page-title";
 import Index from "./pages/Index";
@@ -63,22 +64,24 @@ const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
-        <MotionConfig reducedMotion="user">
-          <TooltipProvider>
-            <AdminAuthProvider>
-              <Toaster />
-              <Sonner />
-              <BrowserRouter
-                future={{
-                  v7_startTransition: true,
-                  v7_relativeSplatPath: true,
-                }}
-              >
-                <AppContent />
-              </BrowserRouter>
-            </AdminAuthProvider>
-          </TooltipProvider>
-        </MotionConfig>
+        <SettingsProvider>
+          <MotionConfig reducedMotion="user">
+            <TooltipProvider>
+              <AdminAuthProvider>
+                <Toaster />
+                <Sonner />
+                <BrowserRouter
+                  future={{
+                    v7_startTransition: true,
+                    v7_relativeSplatPath: true,
+                  }}
+                >
+                  <AppContent />
+                </BrowserRouter>
+              </AdminAuthProvider>
+            </TooltipProvider>
+          </MotionConfig>
+        </SettingsProvider>
       </LanguageProvider>
     </QueryClientProvider>
   );

@@ -4,13 +4,37 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Save, Upload, Plus, X, Globe, Phone, Mail, MapPin } from "lucide-react";
+import {
+  Save,
+  Upload,
+  Plus,
+  X,
+  Globe,
+  Phone,
+  Mail,
+  MapPin,
+  Search,
+  Image as ImageIcon,
+  MessageCircle,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
+import { useSettings } from "@/contexts/SettingsContext";
 import { gasClient, type SettingsRecord } from "@/lib/gasClient";
+
+const SUMBA_SEO_CHIPS = [
+  "penginapan di waingapu",
+  "penginapan murah di waingapu",
+  "hotel sumba timur",
+  "wisma waingapu",
+  "dekat bandara umbu mehang kunda",
+  "dekat bukit wairinding",
+  "pantai walakiri sumba",
+];
 
 const SettingsManagement = () => {
   const { adminUser } = useAdminAuth();
+  const { setSettingsState } = useSettings();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [newFacility, setNewFacility] = useState("");
@@ -19,7 +43,10 @@ const SettingsManagement = () => {
     updated_at: new Date().toISOString(),
     site_title: "",
     site_description: "",
+    seo_keywords: "",
+    hero_title: "",
     contact_phone: "",
+    whatsapp_number: "",
     contact_email: "",
     contact_address: "",
     logo_url: "",
@@ -48,11 +75,12 @@ const SettingsManagement = () => {
     e.preventDefault();
     setSaving(true);
     try {
-      await gasClient.saveSettings(
+      const saved = await gasClient.saveSettings(
         { ...formData, updated_at: new Date().toISOString() },
         adminUser?.name || "Admin"
       );
-      toast.success("Pengaturan website berhasil disimpan");
+      setSettingsState(saved);
+      toast.success("Pengaturan website & SEO berhasil diterapkan ke website utama!");
     } catch {
       toast.error("Gagal menyimpan pengaturan");
     } finally {
@@ -69,16 +97,27 @@ const SettingsManagement = () => {
     try {
       const url = await gasClient.uploadFileToDrive(file);
       setFormData((prev) => ({ ...prev, [field]: url }));
-      toast.success("File berhasil diunggah ke Google Drive");
+      toast.success("Foto berhasil diunggah & siap disimpan");
     } catch {
-      toast.error("Gagal mengunggah file");
+      toast.error("Gagal mengunggah foto");
     }
+  };
+
+  const addKeyword = (kw: string) => {
+    const current = formData.seo_keywords
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (current.includes(kw)) return;
+    setFormData((prev) => ({
+      ...prev,
+      seo_keywords: [...current, kw].join(", "),
+    }));
   };
 
   const addFacility = () => {
     const clean = newFacility.trim();
-    if (!clean) return;
-    if (formData.facilities.includes(clean)) return;
+    if (!clean || formData.facilities.includes(clean)) return;
     setFormData((prev) => ({
       ...prev,
       facilities: [...prev.facilities, clean],
@@ -105,48 +144,53 @@ const SettingsManagement = () => {
     <form onSubmit={handleSave} className="space-y-6 max-w-4xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-heading font-bold">Pengaturan Website</h2>
+          <h2 className="text-xl font-heading font-bold">
+            Pengaturan Website &amp; SEO
+          </h2>
           <p className="text-sm text-muted-foreground">
-            Edit profil Wisma Eldorado, kontak, alamat, dan fasilitas (tersimpan di Google Sheets)
+            Ubah teks utama, foto, alamat, telepon, email, WhatsApp, dan SEO — langsung aktif di website utama
           </p>
         </div>
-        <Button type="submit" disabled={saving} className="bg-primary rounded-xl">
+        <Button type="submit" disabled={saving} className="bg-primary rounded-xl h-11 px-5">
           <Save className="w-4 h-4 mr-2" />
-          {saving ? "Menyimpan..." : "Simpan Pengaturan"}
+          {saving ? "Menyimpan..." : "Simpan & Terapkan"}
         </Button>
       </div>
 
+      {/* Umum & Hero */}
       <Card className="border border-border/80 rounded-2xl shadow-sm">
         <CardHeader>
           <CardTitle className="text-base font-heading flex items-center gap-2">
             <Globe className="w-4 h-4 text-primary" />
-            Informasi Umum
+            Konten Utama &amp; Hero
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div>
-            <Label>Judul Website</Label>
-            <Input
-              value={formData.site_title}
-              onChange={(e) =>
-                setFormData({ ...formData, site_title: e.target.value })
-              }
-              className="mt-1 h-11 rounded-xl"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <Label>Judul Hero Beranda</Label>
+              <Input
+                value={formData.hero_title}
+                onChange={(e) =>
+                  setFormData({ ...formData, hero_title: e.target.value })
+                }
+                placeholder="Wisma Eldorado Waingapu"
+                className="mt-1 h-11 rounded-xl"
+              />
+            </div>
+            <div>
+              <Label>Judul Tab Browser (Title SEO)</Label>
+              <Input
+                value={formData.site_title}
+                onChange={(e) =>
+                  setFormData({ ...formData, site_title: e.target.value })
+                }
+                className="mt-1 h-11 rounded-xl"
+              />
+            </div>
           </div>
           <div>
-            <Label>Deskripsi Singkat (Hero / SEO)</Label>
-            <Textarea
-              value={formData.site_description}
-              onChange={(e) =>
-                setFormData({ ...formData, site_description: e.target.value })
-              }
-              rows={2}
-              className="mt-1 rounded-xl"
-            />
-          </div>
-          <div>
-            <Label>Tentang Wisma</Label>
+            <Label>Tentang Wisma (Tampil di Beranda)</Label>
             <Textarea
               value={formData.about_description}
               onChange={(e) =>
@@ -159,25 +203,91 @@ const SettingsManagement = () => {
         </CardContent>
       </Card>
 
+      {/* SEO Sumba Timur & Waingapu */}
+      <Card className="border border-border/80 rounded-2xl shadow-sm">
+        <CardHeader>
+          <CardTitle className="text-base font-heading flex items-center gap-2">
+            <Search className="w-4 h-4 text-primary" />
+            SEO Lokal Google (Waingapu &amp; Sumba Timur)
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div>
+            <Label>Meta Description Google</Label>
+            <Textarea
+              value={formData.site_description}
+              onChange={(e) =>
+                setFormData({ ...formData, site_description: e.target.value })
+              }
+              rows={2}
+              className="mt-1 rounded-xl"
+            />
+          </div>
+          <div>
+            <Label>Kata Kunci SEO (pisahkan dengan koma)</Label>
+            <Textarea
+              value={formData.seo_keywords}
+              onChange={(e) =>
+                setFormData({ ...formData, seo_keywords: e.target.value })
+              }
+              rows={2}
+              className="mt-1 rounded-xl"
+            />
+            <div className="mt-2.5">
+              <p className="text-xs text-muted-foreground mb-1.5">
+                Klik untuk menambahkan kata kunci populer Sumba:
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {SUMBA_SEO_CHIPS.map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => addKeyword(chip)}
+                    className="px-2.5 py-1 rounded-lg bg-secondary hover:bg-primary hover:text-primary-foreground text-xs transition-colors"
+                  >
+                    + {chip}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Kontak, WhatsApp & Alamat */}
       <Card className="border border-border/80 rounded-2xl shadow-sm">
         <CardHeader>
           <CardTitle className="text-base font-heading flex items-center gap-2">
             <MapPin className="w-4 h-4 text-primary" />
-            Kontak &amp; Alamat
+            Kontak, WhatsApp &amp; Alamat
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <Label className="flex items-center gap-1.5">
                 <Phone className="w-3.5 h-3.5 text-primary" />
-                Telepon / WhatsApp
+                Nomor Telepon Tampil
               </Label>
               <Input
                 value={formData.contact_phone}
                 onChange={(e) =>
                   setFormData({ ...formData, contact_phone: e.target.value })
                 }
+                className="mt-1 h-11 rounded-xl"
+              />
+            </div>
+            <div>
+              <Label className="flex items-center gap-1.5">
+                <MessageCircle className="w-3.5 h-3.5 text-primary" />
+                Nomor WhatsApp (628...)
+              </Label>
+              <Input
+                value={formData.whatsapp_number}
+                onChange={(e) =>
+                  setFormData({ ...formData, whatsapp_number: e.target.value })
+                }
+                placeholder="6281234567890"
                 className="mt-1 h-11 rounded-xl"
               />
             </div>
@@ -209,14 +319,70 @@ const SettingsManagement = () => {
         </CardContent>
       </Card>
 
+      {/* Foto & Fasilitas */}
       <Card className="border border-border/80 rounded-2xl shadow-sm">
         <CardHeader>
-          <CardTitle className="text-base font-heading">
-            Fasilitas &amp; Media Google Drive
+          <CardTitle className="text-base font-heading flex items-center gap-2">
+            <ImageIcon className="w-4 h-4 text-primary" />
+            Ganti Foto Utama (Google Drive) &amp; Fasilitas
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
-          <div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <Label className="block mb-1.5">Foto Hero Beranda (URL / Upload Drive)</Label>
+              <div className="flex gap-2">
+                <Input
+                  value={formData.hero_image_url}
+                  onChange={(e) =>
+                    setFormData({ ...formData, hero_image_url: e.target.value })
+                  }
+                  placeholder="Kosongkan untuk pakai foto default"
+                  className="h-10 rounded-xl"
+                />
+                <label className="inline-flex items-center justify-center px-3 rounded-xl border border-border bg-secondary/50 hover:bg-secondary cursor-pointer">
+                  <Upload className="w-4 h-4" />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => handleUpload("hero_image_url", e)}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+              {formData.hero_image_url && (
+                <img
+                  src={formData.hero_image_url}
+                  alt="Preview Hero"
+                  className="mt-2.5 h-24 w-full object-cover rounded-xl border border-border"
+                />
+              )}
+            </div>
+
+            <div>
+              <Label className="block mb-1.5">Logo Website (URL / Upload Drive)</Label>
+              <div className="flex gap-2">
+                <Input
+                  value={formData.logo_url}
+                  onChange={(e) =>
+                    setFormData({ ...formData, logo_url: e.target.value })
+                  }
+                  className="h-10 rounded-xl"
+                />
+                <label className="inline-flex items-center justify-center px-3 rounded-xl border border-border bg-secondary/50 hover:bg-secondary cursor-pointer">
+                  <Upload className="w-4 h-4" />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => handleUpload("logo_url", e)}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-3 border-t border-border">
             <Label className="block mb-2">Daftar Fasilitas</Label>
             <div className="flex flex-wrap gap-2 mb-3">
               {formData.facilities.map((item) => (
@@ -251,52 +417,6 @@ const SettingsManagement = () => {
                 <Plus className="w-4 h-4 mr-1" />
                 Tambah
               </Button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-border">
-            <div>
-              <Label className="block mb-1.5">Logo URL (atau Upload Drive)</Label>
-              <div className="flex gap-2">
-                <Input
-                  value={formData.logo_url}
-                  onChange={(e) =>
-                    setFormData({ ...formData, logo_url: e.target.value })
-                  }
-                  className="h-10 rounded-xl"
-                />
-                <label className="inline-flex items-center justify-center px-3 rounded-xl border border-border bg-secondary/50 hover:bg-secondary cursor-pointer">
-                  <Upload className="w-4 h-4" />
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => handleUpload("logo_url", e)}
-                    className="hidden"
-                  />
-                </label>
-              </div>
-            </div>
-            <div>
-              <Label className="block mb-1.5">Hero Image URL (atau Upload Drive)</Label>
-              <div className="flex gap-2">
-                <Input
-                  value={formData.hero_image_url}
-                  onChange={(e) =>
-                    setFormData({ ...formData, hero_image_url: e.target.value })
-                  }
-                  placeholder="/assets/hero-guesthouse.jpg"
-                  className="h-10 rounded-xl"
-                />
-                <label className="inline-flex items-center justify-center px-3 rounded-xl border border-border bg-secondary/50 hover:bg-secondary cursor-pointer">
-                  <Upload className="w-4 h-4" />
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => handleUpload("hero_image_url", e)}
-                    className="hidden"
-                  />
-                </label>
-              </div>
             </div>
           </div>
         </CardContent>
