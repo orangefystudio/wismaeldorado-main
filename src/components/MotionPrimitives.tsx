@@ -1,7 +1,26 @@
-import { motion, type HTMLMotionProps } from "framer-motion";
+import { motion, useScroll, useSpring, type HTMLMotionProps } from "framer-motion";
 import { type ReactNode } from "react";
 
 export const HOTEL_EASE = [0.22, 1, 0.36, 1] as const;
+
+/**
+ * Subtle top scroll progress bar in Antique Gold.
+ */
+export const ScrollProgressBar = () => {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 28,
+    restDelta: 0.001,
+  });
+
+  return (
+    <motion.div
+      style={{ scaleX }}
+      className="fixed top-0 left-0 right-0 h-[2px] bg-[#C59B33] origin-left z-[60] pointer-events-none"
+    />
+  );
+};
 
 interface FadeInViewProps extends HTMLMotionProps<"div"> {
   children: ReactNode;
@@ -12,14 +31,14 @@ interface FadeInViewProps extends HTMLMotionProps<"div"> {
 }
 
 /**
- * Smooth scroll-triggered reveal animation tailored for hospitality sections.
+ * Smooth scroll-triggered reveal animation.
  */
 export const FadeInView = ({
   children,
   delay = 0,
   direction = "up",
-  distance = 28,
-  duration = 0.65,
+  distance = 22,
+  duration = 0.6,
   className,
   ...props
 }: FadeInViewProps) => {
@@ -35,7 +54,7 @@ export const FadeInView = ({
     <motion.div
       initial={{ opacity: 0, ...offset }}
       whileInView={{ opacity: 1, x: 0, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: true, amount: 0.12 }}
       transition={{ duration, delay, ease: HOTEL_EASE }}
       className={className}
       {...props}
@@ -52,7 +71,7 @@ interface StaggerGridProps extends HTMLMotionProps<"div"> {
 
 export const StaggerGrid = ({
   children,
-  staggerDelay = 0.08,
+  staggerDelay = 0.07,
   className,
   ...props
 }: StaggerGridProps) => {
@@ -60,7 +79,7 @@ export const StaggerGrid = ({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.1 }}
+      viewport={{ once: true, amount: 0.08 }}
       variants={{
         hidden: {},
         visible: {
@@ -85,12 +104,12 @@ export const StaggerItem = ({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 24, scale: 0.98 },
+        hidden: { opacity: 0, y: 18, scale: 0.985 },
         visible: {
           opacity: 1,
           y: 0,
           scale: 1,
-          transition: { duration: 0.55, ease: HOTEL_EASE },
+          transition: { duration: 0.5, ease: HOTEL_EASE },
         },
       }}
       className={className}
@@ -108,9 +127,6 @@ interface SectionHeaderProps {
   align?: "center" | "left";
 }
 
-/**
- * Clean editorial hotel section header with eyebrow, serif/sans title, and subtle divider.
- */
 export const SectionHeader = ({
   eyebrow,
   title,

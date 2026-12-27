@@ -153,11 +153,29 @@ const Admin = () => {
                   "Masuk ke Dashboard"
                 )}
               </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                className="w-full h-11 rounded-xl font-medium"
+                disabled={isLoading}
+                onClick={() => {
+                  setEmail("demo@wismaeldorado.com");
+                  setPassword("DemoWisma2026!");
+                  toast.info("Akun demo diisi. Klik 'Masuk ke Dashboard'.");
+                }}
+              >
+                Isi Akun Demo
+              </Button>
             </form>
 
-            <div className="mt-6 pt-5 border-t border-border/70 text-center">
+            <div className="mt-6 pt-5 border-t border-border/70 text-center space-y-1">
               <p className="text-xs text-muted-foreground">
                 Akses khusus pengelola Wisma Eldorado Waingapu
+              </p>
+              <p className="text-[11px] text-muted-foreground/80">
+                Demo: <span className="font-medium text-foreground/80">demo@wismaeldorado.com</span> / <span className="font-medium text-foreground/80">DemoWisma2026!</span>
               </p>
             </div>
           </CardContent>

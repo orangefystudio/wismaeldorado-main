@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Expand } from "lucide-react";
 import Navigation from "@/components/Navigation";
@@ -27,6 +27,15 @@ const Gallery = () => {
   const t = getTranslations(lang);
   const [activeCategory, setActiveCategory] = useState<CategoryKey>("all");
   const [selectedImage, setSelectedImage] = useState<GalleryItem | null>(null);
+
+  useEffect(() => {
+    if (!selectedImage) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedImage(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedImage]);
 
   const galleryImages: GalleryItem[] = [
     {

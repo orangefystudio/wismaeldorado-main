@@ -20,9 +20,24 @@ interface AdminAuthContextType {
 const AdminAuthContext = createContext<AdminAuthContextType | undefined>(undefined);
 
 const ADMIN_SESSION_KEY = "wisma_eldorado_admin_session";
-const ADMIN_EMAIL = "admin@wismaeldorado.com";
-const ADMIN_PASSWORD_HASH =
-  "d6017023b762b6f6e75075012311bd20698170a8a03457d0a722cd2e940d563c";
+const LOCAL_ACCOUNTS = [
+  {
+    id: "wisma-admin-01",
+    email: "admin@wismaeldorado.com",
+    passwordHash:
+      "d6017023b762b6f6e75075012311bd20698170a8a03457d0a722cd2e940d563c",
+    name: "Admin Wisma Eldorado",
+    role: "admin" as const,
+  },
+  {
+    id: "wisma-demo-01",
+    email: "demo@wismaeldorado.com",
+    passwordHash:
+      "150381d0b23c442a9373ab6bc163211ffe4fdc0ebbe974fd5423292d1aad47f9",
+    name: "Demo Pengelola",
+    role: "manager" as const,
+  },
+];
 
 async function sha256Hex(value: string): Promise<string> {
   const bytes = new TextEncoder().encode(value);
@@ -165,19 +180,20 @@ export const AdminAuthProvider = ({ children }: { children: React.ReactNode }) =
 
   const signIn = async (email: string, password: string) => {
     const cleanEmail = email.trim().toLowerCase();
+    const localAccount = LOCAL_ACCOUNTS.find((acc) => acc.email === cleanEmail);
 
-    if (cleanEmail === ADMIN_EMAIL) {
+    if (localAccount) {
       const passwordHash = await sha256Hex(password);
-      if (passwordHash === ADMIN_PASSWORD_HASH) {
+      if (passwordHash === localAccount.passwordHash) {
         const adminSessionUser = {
-          id: "wisma-admin-01",
-          email: ADMIN_EMAIL,
+          id: localAccount.id,
+          email: localAccount.email,
         } as unknown as User;
         const adminProfile: AdminUser = {
-          id: "wisma-admin-01",
-          email: ADMIN_EMAIL,
-          name: "Admin Wisma Eldorado",
-          role: "admin",
+          id: localAccount.id,
+          email: localAccount.email,
+          name: localAccount.name,
+          role: localAccount.role,
         };
         setUser(adminSessionUser);
         setAdminUser(adminProfile);
@@ -222,6 +238,36 @@ export const AdminAuthProvider = ({ children }: { children: React.ReactNode }) =
       // Ignore if Supabase is unreachable
     }
   };
+
+  // Auto-logout admin after 30 minutes of inactivity
+  useEffect(() => {
+    if (!user || !adminUser) return;
+
+    const INACTIVITY_LIMIT_MS = 30 * 60 * 1000;
+    let timer = window.setTimeout(() => {
+      void signOut();
+    }, INACTIVITY_LIMIT_MS);
+
+    const resetTimer = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        void signOut();
+      }, INACTIVITY_LIMIT_MS);
+    };
+
+    const events: (keyof WindowEventMap)[] = [
+      "mousedown",
+      "keydown",
+      "touchstart",
+      "scroll",
+    ];
+    events.forEach((ev) => window.addEventListener(ev, resetTimer, { passive: true }));
+
+    return () => {
+      window.clearTimeout(timer);
+      events.forEach((ev) => window.removeEventListener(ev, resetTimer));
+    };
+  }, [user, adminUser]);
 
   return (
     <AdminAuthContext.Provider

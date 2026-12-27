@@ -26,6 +26,8 @@ import {
 import { CalendarIcon, ShieldCheck, Wallet, Banknote, QrCode, MessageCircle } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { sanitizeInput, sanitizePhone, isValidEmail } from "@/lib/security";
+import { gasClient } from "@/lib/gasClient";
 import { toast } from "sonner";
 
 const Booking = () => {
@@ -88,16 +90,16 @@ const Booking = () => {
       return;
     }
 
-    const cleanName = formData.name.trim();
-    const cleanEmail = formData.email.trim();
-    const cleanPhone = formData.phone.replace(/[^\d+\-\s]/g, "").trim();
+    const cleanName = sanitizeInput(formData.name, 100);
+    const cleanEmail = sanitizeInput(formData.email, 120).toLowerCase();
+    const cleanPhone = sanitizePhone(formData.phone);
 
     if (!cleanName || cleanName.length < 2 || !cleanEmail || !cleanPhone || !checkIn || !checkOut || !roomType) {
       toast.error(t.bookingPage.toastMissing);
       return;
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    if (!isValidEmail(cleanEmail)) {
       toast.error(
         lang === "id" ? "Format email tidak valid" : "Invalid email format"
       );
@@ -129,10 +131,31 @@ const Booking = () => {
           : "Standard"
         : "Twin";
     const nights = calculateNights();
-    const total = calculateTotal().toLocaleString("id-ID");
+    const totalNumber = calculateTotal();
+    const total = totalNumber.toLocaleString("id-ID");
     const checkInText = format(checkIn, "dd MMM yyyy");
     const checkOutText = format(checkOut, "dd MMM yyyy");
-    const cleanNotes = formData.notes.trim();
+    const cleanNotes = sanitizeInput(formData.notes, 400);
+
+    const nowIso = new Date().toISOString();
+    void gasClient.saveBooking(
+      {
+        id: `bk-${Date.now()}`,
+        created_at: nowIso,
+        updated_at: nowIso,
+        guest_name: cleanName,
+        guest_email: cleanEmail,
+        guest_phone: cleanPhone,
+        check_in: format(checkIn, "yyyy-MM-dd"),
+        check_out: format(checkOut, "yyyy-MM-dd"),
+        room_id: roomLabel,
+        total_price: totalNumber,
+        status: "pending",
+        payment_status: "pending",
+        notes: cleanNotes,
+      },
+      cleanName
+    );
 
     const waMessage =
       lang === "id"
@@ -208,8 +231,9 @@ const Booking = () => {
           <div className="max-w-5xl mx-auto">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               {/* Form */}
-              <Card className="lg:col-span-2 border border-border/80 shadow-sm rounded-2xl">
-                <CardContent className="p-8">
+              <FadeInView className="lg:col-span-2">
+              <Card className="border border-border/80 shadow-sm rounded-2xl">
+                <CardContent className="p-6 sm:p-8">
                   <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
@@ -221,7 +245,7 @@ const Booking = () => {
                             setFormData({ ...formData, name: e.target.value })
                           }
                           required
-                          className="mt-2"
+                          className="mt-2 h-11 rounded-xl"
                         />
                       </div>
                       <div>
@@ -234,7 +258,7 @@ const Booking = () => {
                             setFormData({ ...formData, email: e.target.value })
                           }
                           required
-                          className="mt-2"
+                          className="mt-2 h-11 rounded-xl"
                         />
                       </div>
                     </div>
@@ -249,7 +273,7 @@ const Booking = () => {
                           setFormData({ ...formData, phone: e.target.value })
                         }
                         required
-                        className="mt-2"
+                        className="mt-2 h-11 rounded-xl"
                       />
                     </div>
 
@@ -352,9 +376,10 @@ const Booking = () => {
                   </form>
                 </CardContent>
               </Card>
+              </FadeInView>
 
               {/* Summary */}
-              <div className="space-y-6">
+              <FadeInView delay={0.1} className="space-y-6">
                 <Card className="border-0 bg-primary text-primary-foreground shadow-lg sticky top-24 rounded-2xl">
                   <CardContent className="p-7">
                     <h3 className="text-xl font-heading font-bold mb-6">
@@ -451,7 +476,7 @@ const Booking = () => {
                     </div>
                   </CardContent>
                 </Card>
-              </div>
+              </FadeInView>
             </div>
           </div>
         </div>

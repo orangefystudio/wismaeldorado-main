@@ -169,6 +169,28 @@ export const translations = {
       primary: "Pesan Kamar Sekarang",
       secondary: "Lihat Peta Lokasi",
     },
+    faq: {
+      title: "Pertanyaan yang Sering Diajukan",
+      subtitle: "Informasi singkat seputar tarif, lokasi, dan pemesanan kamar di Wisma Eldorado Waingapu.",
+      items: [
+        {
+          q: "Berapa tarif kamar per malam di Wisma Eldorado Waingapu?",
+          a: "Tarif kamar mulai dari Rp250.000 per malam untuk tipe Double, Standar, maupun Twin, sudah termasuk AC, kamar mandi dalam berair panas, Wi-Fi gratis, dan TV kabel.",
+        },
+        {
+          q: "Di mana alamat lengkap Wisma Eldorado?",
+          a: "Wisma Eldorado berlokasi di Jl. Matawai Amahu No.23, Kambajawa, Kec. Kota Waingapu, Kabupaten Sumba Timur, NTT (±10 menit dari Bandara Umbu Mehang Kunda).",
+        },
+        {
+          q: "Bagaimana cara pesan kamar dan pembayarannya?",
+          a: "Anda bisa memesan online melalui halaman Booking yang langsung terhubung ke WhatsApp resepsionis 24 jam. Pembayaran mendukung Tunai, Transfer Bank, dan QRIS.",
+        },
+        {
+          q: "Jam berapa waktu check-in dan check-out?",
+          a: "Check-in dimulai pukul 14:00 WITA dan check-out maksimal pukul 12:00 WITA, dengan layanan resepsionis 24 jam.",
+        },
+      ],
+    },
     roomsPage: {
       eyebrow: "Wisma 6 Kamar • Ber-AC",
       title: "Pilihan Kamar Kami",
@@ -503,6 +525,28 @@ export const translations = {
         "Reserve your preferred room now and experience a calm, spotless, and welcoming stay in central Waingapu.",
       primary: "Book Your Room Now",
       secondary: "View Location Map",
+    },
+    faq: {
+      title: "Frequently Asked Questions",
+      subtitle: "Quick answers about room rates, location, and booking at Wisma Eldorado Waingapu.",
+      items: [
+        {
+          q: "How much is a room per night at Wisma Eldorado Waingapu?",
+          a: "Room rates start at Rp250,000 per night for Double, Standard, and Twin rooms, including AC, private hot-water bathroom, free Wi-Fi, and cable TV.",
+        },
+        {
+          q: "Where is Wisma Eldorado located?",
+          a: "We are located at Jl. Matawai Amahu No.23, Kambajawa, Kota Waingapu, East Sumba, NTT (±10 minutes from Umbu Mehang Kunda Airport).",
+        },
+        {
+          q: "How do I book a room and what payment methods are accepted?",
+          a: "You can book online via our Booking page, which connects directly to our 24-hour WhatsApp reception. We accept Cash, Bank Transfer, and QRIS.",
+        },
+        {
+          q: "What are the check-in and check-out times?",
+          a: "Check-in starts at 14:00 WITA and check-out is until 12:00 WITA, with 24-hour front desk support.",
+        },
+      ],
     },
     roomsPage: {
       eyebrow: "6-Room Guesthouse • AC",

@@ -16,6 +16,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import {
@@ -403,13 +409,13 @@ const Index = () => {
               transition={{ duration: 0.3, ease: HOTEL_EASE }}
               className="grid grid-cols-1 lg:grid-cols-2 bg-card rounded-2xl overflow-hidden border border-border shadow-sm"
             >
-              <div className="relative h-64 sm:h-80 lg:h-auto lg:min-h-[380px] overflow-hidden">
+              <div className="relative h-64 sm:h-80 lg:h-auto lg:min-h-[380px] overflow-hidden group">
                 <img
                   src={activeRoomImage}
                   alt={`${activeRoom.name} Wisma Eldorado Waingapu`}
                   loading="lazy"
                   decoding="async"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
               </div>
 
@@ -497,7 +503,11 @@ const Index = () => {
               const Icon = facilityIcons[idx];
               return (
                 <StaggerItem key={facility.title}>
-                  <div className="group p-6 rounded-2xl bg-card border border-border/80 h-full shadow-sm hover:shadow-md hover:border-primary/35 transition-all duration-300">
+                  <motion.div
+                    whileHover={{ y: -4 }}
+                    transition={{ duration: 0.25, ease: HOTEL_EASE }}
+                    className="group p-6 rounded-2xl bg-card border border-border/80 h-full shadow-sm hover:shadow-md hover:border-primary/35 transition-all duration-300"
+                  >
                     <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-4 group-hover:bg-primary group-hover:text-primary-foreground transition-colors duration-300">
                       <Icon className="w-5 h-5" />
                     </div>
@@ -507,7 +517,7 @@ const Index = () => {
                     <p className="text-sm text-muted-foreground leading-relaxed">
                       {facility.description}
                     </p>
-                  </div>
+                  </motion.div>
                 </StaggerItem>
               );
             })}
@@ -530,7 +540,11 @@ const Index = () => {
               const Icon = locationIcons[idx];
               return (
                 <StaggerItem key={loc.title}>
-                  <div className="group p-6 bg-card rounded-2xl border border-border/80 h-full shadow-sm hover:shadow-md hover:border-primary/35 transition-all duration-300">
+                  <motion.div
+                    whileHover={{ y: -4 }}
+                    transition={{ duration: 0.25, ease: HOTEL_EASE }}
+                    className="group p-6 bg-card rounded-2xl border border-border/80 h-full shadow-sm hover:shadow-md hover:border-primary/35 transition-all duration-300"
+                  >
                     <div className="flex items-center justify-between mb-5">
                       <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-colors duration-300">
                         <Icon className="w-5 h-5" />
@@ -545,11 +559,44 @@ const Index = () => {
                     <p className="text-sm text-muted-foreground leading-relaxed">
                       {loc.description}
                     </p>
-                  </div>
+                  </motion.div>
                 </StaggerItem>
               );
             })}
           </StaggerGrid>
+        </div>
+      </section>
+
+      {/* FAQ Section for Guests & Search Engines */}
+      <section className="py-16 md:py-20 bg-background border-t border-border/70">
+        <div className="container mx-auto px-4 md:px-6 max-w-3xl">
+          <FadeInView className="text-center mb-10">
+            <h2 className="text-2xl md:text-3xl font-heading font-bold tracking-tight mb-2">
+              {t.faq.title}
+            </h2>
+            <p className="text-sm md:text-base text-muted-foreground">
+              {t.faq.subtitle}
+            </p>
+          </FadeInView>
+
+          <FadeInView>
+            <Accordion type="single" collapsible className="space-y-3">
+              {t.faq.items.map((item, idx) => (
+                <AccordionItem
+                  key={idx}
+                  value={`faq-${idx}`}
+                  className="bg-card border border-border/80 rounded-2xl px-5 shadow-sm"
+                >
+                  <AccordionTrigger className="text-left font-heading font-semibold text-sm md:text-base hover:no-underline py-4">
+                    {item.q}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-sm text-muted-foreground leading-relaxed pb-4">
+                    {item.a}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </FadeInView>
         </div>
       </section>
 

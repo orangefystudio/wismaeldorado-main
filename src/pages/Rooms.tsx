@@ -206,6 +206,27 @@ const Rooms = () => {
         </div>
       </section>
 
+      {/* Bottom CTA Strip */}
+      <section className="py-14 bg-primary text-primary-foreground">
+        <FadeInView className="container mx-auto px-4 md:px-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div>
+            <h2 className="text-2xl md:text-3xl font-heading font-bold mb-2">
+              {t.cta.title}
+            </h2>
+            <p className="text-sm md:text-base text-white/80 max-w-xl">
+              {t.cta.subtitle}
+            </p>
+          </div>
+          <Button
+            asChild
+            size="lg"
+            className="bg-accent hover:bg-accent/90 text-white rounded-xl px-7 h-12 flex-shrink-0"
+          >
+            <Link to="/booking">{t.cta.primary}</Link>
+          </Button>
+        </FadeInView>
+      </section>
+
       <Footer />
     </div>
   );
