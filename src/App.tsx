@@ -43,6 +43,7 @@ const AppContent = () => {
   return (
     <Suspense fallback={<PageFallback />}>
       <ScrollToTop />
+      <PwaInstallPrompt />
       <Routes>
         <Route path="/" element={<Index />} />
         <Route path="/rooms" element={<Rooms />} />
@@ -67,7 +68,6 @@ const App = () => {
             <AdminAuthProvider>
               <Toaster />
               <Sonner />
-              <PwaInstallPrompt />
               <BrowserRouter
                 future={{
                   v7_startTransition: true,

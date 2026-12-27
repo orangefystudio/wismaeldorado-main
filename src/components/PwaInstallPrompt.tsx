@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Download, Share, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,10 @@ interface BeforeInstallPromptEvent extends Event {
 const DISMISS_KEY = "wisma_eldorado_pwa_dismissed";
 
 export const PwaInstallPrompt = () => {
+  const { pathname } = useLocation();
   const { lang } = useLanguage();
+  const isAdminRoute = pathname.startsWith("/admin");
+
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
   const [showIosHint, setShowIosHint] = useState(false);
@@ -46,7 +50,7 @@ export const PwaInstallPrompt = () => {
     const isIos = /iphone|ipad|ipod/.test(ua);
     const isSafari = /safari/.test(ua) && !/crios|fxios|edgios/.test(ua);
     if (isIos && isSafari) {
-      const timer = window.setTimeout(() => setShowIosHint(true), 2500);
+      const timer = window.setTimeout(() => setShowIosHint(true), 2000);
       return () => {
         window.clearTimeout(timer);
         window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
@@ -78,7 +82,8 @@ export const PwaInstallPrompt = () => {
     }
   };
 
-  const isVisible = !dismissed && (Boolean(deferredPrompt) || showIosHint);
+  const isVisible =
+    isAdminRoute && !dismissed && (Boolean(deferredPrompt) || showIosHint);
 
   return (
     <AnimatePresence>
@@ -88,15 +93,15 @@ export const PwaInstallPrompt = () => {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 24 }}
           transition={{ duration: 0.3 }}
-          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-sm z-50"
+          className="fixed bottom-20 lg:bottom-6 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-sm z-50"
         >
           <div className="bg-[#0B1B2E] text-white border border-[#C59B33]/40 rounded-2xl p-4 shadow-2xl flex items-center gap-3.5">
             <WismaEmblem className="w-9 h-10 flex-shrink-0" />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-heading font-semibold leading-tight">
                 {lang === "id"
-                  ? "Install Aplikasi Wisma Eldorado"
-                  : "Install Wisma Eldorado App"}
+                  ? "Install Aplikasi Admin"
+                  : "Install Admin App"}
               </p>
               {showIosHint ? (
                 <p className="text-xs text-white/75 mt-1 leading-snug flex items-center gap-1 flex-wrap">
@@ -111,8 +116,8 @@ export const PwaInstallPrompt = () => {
               ) : (
                 <p className="text-xs text-white/70 mt-0.5">
                   {lang === "id"
-                    ? "Akses cepat & booking lebih praktis di HP"
-                    : "Quick access & easier booking on your phone"}
+                    ? "Kelola kamar & pemesanan lebih praktis di HP"
+                    : "Manage rooms & bookings easily on your phone"}
                 </p>
               )}
             </div>
