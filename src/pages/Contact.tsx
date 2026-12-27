@@ -45,7 +45,7 @@ const Contact = () => {
               <div>
                 <div className="flex items-center justify-between gap-4 pb-5 mb-6 border-b border-border">
                   <div>
-                    <h2 className="text-xl font-heading font-bold">
+                    <h2 className="text-lg font-brand font-medium tracking-[0.06em] uppercase">
                       Wisma Eldorado
                     </h2>
                     <p className="text-xs text-muted-foreground mt-0.5">

@@ -23,7 +23,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { CalendarIcon, ShieldCheck, Wallet, Banknote, QrCode } from "lucide-react";
+import { CalendarIcon, ShieldCheck, Wallet, Banknote, QrCode, MessageCircle } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -119,7 +119,66 @@ const Booking = () => {
     }
 
     setLastSubmitAt(now);
-    toast.success(t.bookingPage.toastSuccess);
+
+    const roomLabel =
+      roomType === "deluxe"
+        ? "Double"
+        : roomType === "standard"
+        ? lang === "id"
+          ? "Standar"
+          : "Standard"
+        : "Twin";
+    const nights = calculateNights();
+    const total = calculateTotal().toLocaleString("id-ID");
+    const checkInText = format(checkIn, "dd MMM yyyy");
+    const checkOutText = format(checkOut, "dd MMM yyyy");
+    const cleanNotes = formData.notes.trim();
+
+    const waMessage =
+      lang === "id"
+        ? [
+            "Halo Wisma Eldorado Waingapu, saya ingin memesan kamar:",
+            "",
+            `• Nama: ${cleanName}`,
+            `• No. Telepon: ${cleanPhone}`,
+            `• Email: ${cleanEmail}`,
+            `• Tipe Kamar: ${roomLabel}`,
+            `• Check-In: ${checkInText}`,
+            `• Check-Out: ${checkOutText}`,
+            `• Lama Menginap: ${nights} malam`,
+            `• Estimasi Total: Rp${total}`,
+            cleanNotes ? `• Catatan: ${cleanNotes}` : "",
+            "",
+            "Mohon konfirmasi ketersediaan kamarnya. Terima kasih.",
+          ]
+            .filter(Boolean)
+            .join("\n")
+        : [
+            "Hello Wisma Eldorado Waingapu, I would like to book a room:",
+            "",
+            `• Name: ${cleanName}`,
+            `• Phone: ${cleanPhone}`,
+            `• Email: ${cleanEmail}`,
+            `• Room Type: ${roomLabel}`,
+            `• Check-In: ${checkInText}`,
+            `• Check-Out: ${checkOutText}`,
+            `• Stay Duration: ${nights} night(s)`,
+            `• Estimated Total: Rp${total}`,
+            cleanNotes ? `• Notes: ${cleanNotes}` : "",
+            "",
+            "Please confirm room availability. Thank you.",
+          ]
+            .filter(Boolean)
+            .join("\n");
+
+    const waUrl = `https://wa.me/6281234567890?text=${encodeURIComponent(waMessage)}`;
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+
+    toast.success(
+      lang === "id"
+        ? "Mengarahkan ke WhatsApp untuk konfirmasi pemesanan..."
+        : "Redirecting to WhatsApp to confirm your booking..."
+    );
 
     setFormData({ name: "", email: "", phone: "", notes: "" });
     setCheckIn(undefined);
@@ -287,7 +346,8 @@ const Booking = () => {
                       size="lg"
                       className="w-full bg-accent hover:bg-accent/90 text-white rounded-xl h-12 font-medium"
                     >
-                      {t.bookingPage.submit}
+                      <MessageCircle className="w-4 h-4 mr-2" />
+                      {lang === "id" ? "Pesan via WhatsApp" : "Book via WhatsApp"}
                     </Button>
                   </form>
                 </CardContent>

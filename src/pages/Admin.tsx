@@ -4,13 +4,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Lock, User, Loader2, ArrowLeft } from "lucide-react";
+import { Lock, Mail, Loader2, ArrowLeft, Eye, EyeOff } from "lucide-react";
+import { WismaEmblem } from "@/components/BrandLogo";
 import { toast } from "sonner";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 
 const Admin = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [lockedUntil, setLockedUntil] = useState(0);
@@ -28,8 +30,7 @@ const Admin = () => {
 
     setIsLoading(true);
 
-    const { error } = await signIn(email.trim(), password);
-
+    const { error } = await signIn(email, password);
     if (error) {
       const nextAttempts = failedAttempts + 1;
       setFailedAttempts(nextAttempts);
@@ -37,6 +38,8 @@ const Admin = () => {
         setLockedUntil(Date.now() + 30000);
         setFailedAttempts(0);
         toast.error("Terlalu banyak percobaan gagal. Tunggu 30 detik.");
+      } else if (error.message.toLowerCase().includes("email not confirmed")) {
+        toast.error("Email belum dikonfirmasi. Silakan cek kotak masuk email Anda.");
       } else {
         toast.error("Email atau password salah");
       }
@@ -61,9 +64,9 @@ const Admin = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-secondary/40 px-4 py-12">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-secondary/45 px-4 py-12">
       <div className="w-full max-w-md">
-        <div className="mb-6">
+        <div className="mb-5">
           <Link
             to="/"
             className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
@@ -73,35 +76,33 @@ const Admin = () => {
           </Link>
         </div>
 
-        <Card className="w-full border border-border/80 bg-card shadow-xl rounded-2xl">
-          <CardContent className="p-8 sm:p-10">
-            {/* Brand Monogram */}
-            <div className="flex flex-col items-center text-center mb-8">
-              <div className="w-14 h-14 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center font-heading font-bold text-xl tracking-wider shadow-md mb-4">
-                WE
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-heading font-bold tracking-tight">
+        <Card className="w-full border border-border/80 bg-card shadow-xl rounded-2xl overflow-hidden">
+          <CardContent className="p-8 sm:p-9">
+            {/* Brand Logo */}
+            <div className="flex flex-col items-center text-center mb-7">
+              <WismaEmblem withBadge className="w-16 h-16 shadow-md mb-4" />
+              <h1 className="text-2xl font-heading font-bold tracking-tight">
                 Admin Portal
               </h1>
-              <p className="text-sm text-muted-foreground mt-1">
+              <p className="text-xs font-brand font-medium tracking-[0.14em] uppercase text-muted-foreground mt-1.5">
                 Wisma Eldorado • Waingapu
               </p>
             </div>
 
-            <form onSubmit={handleLogin} className="space-y-5">
+            <form onSubmit={handleLogin} className="space-y-4">
               <div>
                 <Label htmlFor="email" className="text-sm font-medium">
                   Email
                 </Label>
-                <div className="relative mt-2">
-                  <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <div className="relative mt-1.5">
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input
                     id="email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="pl-10 h-12 rounded-xl"
-                    placeholder="Masukkan email admin"
+                    className="pl-10 h-11 rounded-xl"
+                    placeholder="Masukkan email"
                     required
                   />
                 </div>
@@ -111,17 +112,29 @@ const Admin = () => {
                 <Label htmlFor="password" className="text-sm font-medium">
                   Password
                 </Label>
-                <div className="relative mt-2">
+                <div className="relative mt-1.5">
                   <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input
                     id="password"
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="pl-10 h-12 rounded-xl"
+                    className="pl-10 pr-10 h-11 rounded-xl"
                     placeholder="Masukkan password"
                     required
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    aria-label={showPassword ? "Sembunyikan password" : "Lihat password"}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
+                  </button>
                 </div>
               </div>
 
@@ -144,7 +157,7 @@ const Admin = () => {
 
             <div className="mt-6 pt-5 border-t border-border/70 text-center">
               <p className="text-xs text-muted-foreground">
-                Akses khusus pengelola Wisma Eldorado
+                Akses khusus pengelola Wisma Eldorado Waingapu
               </p>
             </div>
           </CardContent>

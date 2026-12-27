@@ -1,13 +1,14 @@
 import { useState } from "react";
+import { Link, Navigate } from "react-router-dom";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { 
-  LayoutDashboard, 
-  Calendar, 
-  Bed, 
-  Settings, 
-  BarChart3, 
+import {
+  LayoutDashboard,
+  Calendar,
+  Bed,
+  Settings,
+  BarChart3,
   LogOut,
   Menu,
   X,
@@ -16,10 +17,10 @@ import {
   TrendingUp,
   Clock,
   Shield,
-  Home
+  ExternalLink,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Navigate } from "react-router-dom";
+import { WismaEmblem } from "@/components/BrandLogo";
 import BookingManagement from "./BookingManagement";
 import RoomManagement from "./RoomManagement";
 import SettingsManagement from "./SettingsManagement";
@@ -30,7 +31,15 @@ import DataProtection from "./DataProtection";
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState("dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { user, adminUser, signOut } = useAdminAuth();
+  const { user, adminUser, loading, signOut } = useAdminAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+      </div>
+    );
+  }
 
   if (!user || !adminUser) {
     return <Navigate to="/admin" replace />;
@@ -73,101 +82,126 @@ const AdminDashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-secondary/35">
       {/* Mobile sidebar overlay */}
       {sidebarOpen && (
-        <div 
+        <div
           className="fixed inset-0 bg-black/50 z-40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
-      {/* Sidebar */}
-      <div className={`fixed inset-y-0 left-0 z-50 w-64 bg-card border-r border-border transform transition-transform duration-300 ease-in-out lg:translate-x-0 flex flex-col ${
-        sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-      }`}>
+      {/* Midnight Navy Sidebar */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#0B1B2E] text-white border-r border-white/10 transform transition-transform duration-300 ease-in-out lg:translate-x-0 flex flex-col ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-border flex-shrink-0">
-          <div className="flex items-center space-x-2">
-            <Home className="w-8 h-8 text-primary flex-shrink-0" />
-            <span className="font-heading font-semibold text-lg tracking-tight">Wisma Eldorado</span>
+        <div className="flex items-center justify-between px-5 py-5 border-b border-white/10 flex-shrink-0">
+          <div className="flex items-center space-x-3">
+            <WismaEmblem className="w-8 h-9" />
+            <div className="leading-none">
+              <span className="font-brand font-medium text-sm tracking-[0.08em] uppercase block">
+                Wisma Eldorado
+              </span>
+              <span className="text-[10px] tracking-[0.18em] uppercase text-[#C59B33] mt-1 block">
+                Admin Panel
+              </span>
+            </div>
           </div>
           <Button
             variant="ghost"
             size="sm"
-            className="lg:hidden"
+            className="lg:hidden text-white hover:bg-white/10"
             onClick={() => setSidebarOpen(false)}
           >
             <X className="w-4 h-4" />
           </Button>
         </div>
 
-        {/* All Menu Items - Scrollable */}
-        <nav className="p-4 space-y-2 flex-1 overflow-y-auto">
+        {/* Navigation Items */}
+        <nav className="p-4 space-y-1.5 flex-1 overflow-y-auto">
           {sidebarItems.map((item) => {
             const Icon = item.icon;
+            const isActive = activeTab === item.id;
             return (
-              <Button
+              <button
                 key={item.id}
-                variant={activeTab === item.id ? "default" : "ghost"}
-                className={`w-full justify-start font-body ${
-                  activeTab === item.id 
-                    ? "bg-primary text-primary-foreground" 
-                    : "text-foreground/80 hover:text-primary hover:bg-primary/10"
-                }`}
                 onClick={() => {
                   setActiveTab(item.id);
                   setSidebarOpen(false);
                 }}
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                  isActive
+                    ? "bg-[#C59B33] text-[#0B1B2E] shadow-sm"
+                    : "text-white/75 hover:text-white hover:bg-white/10"
+                }`}
               >
-                <Icon className="w-4 h-4 mr-3" />
-                {item.label}
-              </Button>
+                <Icon className="w-4 h-4 flex-shrink-0" />
+                <span>{item.label}</span>
+              </button>
             );
           })}
         </nav>
 
-        {/* Admin Info & Logout - Separated */}
-        <div className="flex-shrink-0 border-t border-border p-4 space-y-3">
-          <div className="p-4 bg-secondary/30 rounded-lg border border-border">
-            <p className="text-sm font-medium font-body">{adminUser.name}</p>
-            <p className="text-xs text-muted-foreground">{adminUser.email}</p>
-            <p className="text-xs text-primary capitalize font-body mt-1">{adminUser.role}</p>
+        {/* Admin Info & Logout */}
+        <div className="flex-shrink-0 border-t border-white/10 p-4 space-y-3">
+          <div className="p-3.5 bg-white/5 rounded-xl border border-white/10">
+            <p className="text-sm font-medium text-white truncate">
+              {adminUser.name}
+            </p>
+            <p className="text-xs text-white/60 truncate">{adminUser.email}</p>
+            <span className="inline-block text-[10px] uppercase tracking-wider text-[#C59B33] font-semibold mt-1.5">
+              {adminUser.role}
+            </span>
           </div>
           <Button
             variant="outline"
-            className="w-full font-body"
+            className="w-full bg-transparent border-white/20 text-white hover:bg-white/10 hover:text-white rounded-xl h-10"
             onClick={handleSignOut}
           >
             <LogOut className="w-4 h-4 mr-2" />
             Logout
           </Button>
         </div>
-      </div>
+      </aside>
 
       {/* Main content */}
       <div className="lg:ml-64">
-        {/* Header */}
-        <header className="bg-background/95 backdrop-blur-sm border-b border-border px-4 py-4 lg:px-6">
-          <div className="flex items-center justify-between">
+        {/* Top Bar */}
+        <header className="sticky top-0 z-30 bg-card/95 backdrop-blur-md border-b border-border px-4 py-3.5 lg:px-8">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="lg:hidden"
+                onClick={() => setSidebarOpen(true)}
+              >
+                <Menu className="w-5 h-5" />
+              </Button>
+              <h1 className="text-xl md:text-2xl font-heading font-bold tracking-tight">
+                {sidebarItems.find((item) => item.id === activeTab)?.label ||
+                  "Dashboard"}
+              </h1>
+            </div>
             <Button
-              variant="ghost"
+              asChild
+              variant="outline"
               size="sm"
-              className="lg:hidden"
-              onClick={() => setSidebarOpen(true)}
+              className="rounded-xl h-9 px-3.5 text-xs"
             >
-              <Menu className="w-5 h-5" />
+              <Link to="/">
+                <span>Lihat Website</span>
+                <ExternalLink className="w-3.5 h-3.5 ml-1.5" />
+              </Link>
             </Button>
-            <h1 className="text-2xl font-heading font-semibold tracking-tight">
-              {sidebarItems.find(item => item.id === activeTab)?.label || "Dashboard"}
-            </h1>
           </div>
         </header>
 
         {/* Content */}
-        <main className="p-4 lg:p-6">
-          {renderContent()}
-        </main>
+        <main className="p-4 lg:p-8">{renderContent()}</main>
       </div>
     </div>
   );
@@ -176,33 +210,79 @@ const AdminDashboard = () => {
 // Dashboard Overview Component
 const DashboardOverview = () => {
   const stats = [
-    { title: "Total Pemesanan", value: "24", icon: Calendar, change: "+12%", changeType: "positive" },
-    { title: "Kamar Tersedia", value: "4/6", icon: Bed, change: "2 kosong", changeType: "neutral" },
-    { title: "Pendapatan Bulan Ini", value: "Rp 6.2M", icon: DollarSign, change: "+8%", changeType: "positive" },
-    { title: "Tamu Check-in Hari Ini", value: "3", icon: Users, change: "2 pending", changeType: "neutral" },
+    {
+      title: "Total Pemesanan",
+      value: "24",
+      icon: Calendar,
+      change: "+12% bulan ini",
+      changeType: "positive",
+    },
+    {
+      title: "Kamar Tersedia",
+      value: "4 / 6",
+      icon: Bed,
+      change: "2 kamar terisi",
+      changeType: "neutral",
+    },
+    {
+      title: "Pendapatan Bulan Ini",
+      value: "Rp 6.250.000",
+      icon: DollarSign,
+      change: "+8% dari bulan lalu",
+      changeType: "positive",
+    },
+    {
+      title: "Check-in Hari Ini",
+      value: "3",
+      icon: Users,
+      change: "2 terkonfirmasi",
+      changeType: "neutral",
+    },
+  ];
+
+  const weeklyRevenue = [
+    { day: "Sen", amount: "Rp 750.000", pct: 45 },
+    { day: "Sel", amount: "Rp 1.000.000", pct: 60 },
+    { day: "Rab", amount: "Rp 500.000", pct: 35 },
+    { day: "Kam", amount: "Rp 1.250.000", pct: 75 },
+    { day: "Jum", amount: "Rp 1.500.000", pct: 90 },
+    { day: "Sab", amount: "Rp 1.500.000", pct: 90 },
+    { day: "Min", amount: "Rp 1.000.000", pct: 60 },
   ];
 
   return (
     <div className="space-y-6">
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats.map((stat, index) => {
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {stats.map((stat) => {
           const Icon = stat.icon;
           return (
-            <Card key={index}>
+            <Card
+              key={stat.title}
+              className="border border-border/80 rounded-2xl shadow-sm"
+            >
               <CardContent className="p-6">
-                <div className="flex items-center justify-between">
+                <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-sm font-medium text-muted-foreground font-body">{stat.title}</p>
-                    <p className="text-2xl font-bold font-heading">{stat.value}</p>
-                    <p className={`text-xs font-body ${
-                      stat.changeType === 'positive' ? 'text-green-600' : 
-                      stat.changeType === 'negative' ? 'text-red-600' : 'text-muted-foreground'
-                    }`}>
+                    <p className="text-xs font-medium text-muted-foreground mb-1">
+                      {stat.title}
+                    </p>
+                    <p className="text-2xl font-bold font-heading text-foreground">
+                      {stat.value}
+                    </p>
+                    <p
+                      className={`text-xs mt-1.5 ${
+                        stat.changeType === "positive"
+                          ? "text-emerald-600 font-medium"
+                          : "text-muted-foreground"
+                      }`}
+                    >
                       {stat.change}
                     </p>
                   </div>
-                  <Icon className="w-8 h-8 text-primary" />
+                  <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                    <Icon className="w-5 h-5" />
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -212,61 +292,74 @@ const DashboardOverview = () => {
 
       {/* Recent Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center font-heading">
-              <Clock className="w-5 h-5 mr-2" />
+        <Card className="border border-border/80 rounded-2xl shadow-sm">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center text-lg font-heading">
+              <Clock className="w-5 h-5 mr-2 text-primary" />
               Pemesanan Terbaru
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between p-3 bg-secondary/30 rounded-lg">
-                <div>
-                  <p className="font-medium font-body">John Doe</p>
-                  <p className="text-sm text-muted-foreground font-body">Deluxe Room - 2 malam</p>
-                </div>
-                <span className="px-2 py-1 bg-yellow-100 text-yellow-800 text-xs rounded-full font-body">
-                  Pending
-                </span>
+          <CardContent className="space-y-3">
+            <div className="flex items-center justify-between p-3.5 bg-secondary/60 rounded-xl">
+              <div>
+                <p className="font-medium text-sm">Budi Santoso</p>
+                <p className="text-xs text-muted-foreground">
+                  Double 1 • 2 malam (Rp500.000)
+                </p>
               </div>
-              <div className="flex items-center justify-between p-3 bg-secondary/30 rounded-lg">
-                <div>
-                  <p className="font-medium font-body">Jane Smith</p>
-                  <p className="text-sm text-muted-foreground font-body">Standard Room - 1 malam</p>
-                </div>
-                <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full font-body">
-                  Confirmed
-                </span>
+              <span className="px-2.5 py-1 bg-amber-100 text-amber-800 text-xs font-medium rounded-lg">
+                Pending
+              </span>
+            </div>
+            <div className="flex items-center justify-between p-3.5 bg-secondary/60 rounded-xl">
+              <div>
+                <p className="font-medium text-sm">Maria Rambu</p>
+                <p className="text-xs text-muted-foreground">
+                  Standar 1 • 1 malam (Rp250.000)
+                </p>
               </div>
+              <span className="px-2.5 py-1 bg-emerald-100 text-emerald-800 text-xs font-medium rounded-lg">
+                Confirmed
+              </span>
+            </div>
+            <div className="flex items-center justify-between p-3.5 bg-secondary/60 rounded-xl">
+              <div>
+                <p className="font-medium text-sm">Andi Pratama</p>
+                <p className="text-xs text-muted-foreground">
+                  Twin 1 • 3 malam (Rp750.000)
+                </p>
+              </div>
+              <span className="px-2.5 py-1 bg-emerald-100 text-emerald-800 text-xs font-medium rounded-lg">
+                Confirmed
+              </span>
             </div>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center font-heading">
-              <TrendingUp className="w-5 h-5 mr-2" />
+        <Card className="border border-border/80 rounded-2xl shadow-sm">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center text-lg font-heading">
+              <TrendingUp className="w-5 h-5 mr-2 text-primary" />
               Pendapatan 7 Hari Terakhir
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((day, index) => (
-                <div key={day} className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground font-body">{day}</span>
-                  <div className="flex items-center space-x-2">
-                    <div className="w-20 bg-muted rounded-full h-2">
-                      <div 
-                        className="bg-primary h-2 rounded-full" 
-                        style={{ width: `${Math.random() * 100}%` }}
-                      />
-                    </div>
-                    <span className="text-sm font-medium font-body">Rp {Math.floor(Math.random() * 2000000) + 500000}</span>
-                  </div>
+          <CardContent className="space-y-3.5">
+            {weeklyRevenue.map((row) => (
+              <div key={row.day} className="flex items-center justify-between gap-4">
+                <span className="text-xs font-medium text-muted-foreground w-8">
+                  {row.day}
+                </span>
+                <div className="flex-1 bg-secondary rounded-full h-2.5 overflow-hidden">
+                  <div
+                    className="bg-primary h-full rounded-full transition-all"
+                    style={{ width: `${row.pct}%` }}
+                  />
                 </div>
-              ))}
-            </div>
+                <span className="text-xs font-semibold text-foreground w-24 text-right">
+                  {row.amount}
+                </span>
+              </div>
+            ))}
           </CardContent>
         </Card>
       </div>

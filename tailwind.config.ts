@@ -18,6 +18,7 @@ export default {
     },
     extend: {
       fontFamily: {
+        brand: ['"Cinzel"', 'Georgia', 'serif'],
         heading: ['"Manrope"', 'system-ui', 'sans-serif'],
         body: ['"DM Sans"', 'system-ui', 'sans-serif'],
       },

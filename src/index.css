@@ -2,85 +2,85 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Calm Guesthouse Palette — Coastal Slate & Warm Linen (HSL) */
+/* Wisma Eldorado Palette — Midnight Navy (#0B1B2E) & Antique Gold (#C09730) */
 
 @layer base {
   :root {
     /* Soft Off-White */
     --background: 40 20% 98%;
-    --foreground: 210 12% 16%;
+    --foreground: 213 35% 14%;
 
     --card: 0 0% 100%;
-    --card-foreground: 210 12% 16%;
+    --card-foreground: 213 35% 14%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 210 12% 16%;
+    --popover-foreground: 213 35% 14%;
 
-    /* Calm Coastal Slate */
-    --primary: 193 30% 25%;
+    /* Midnight Navy from Logo */
+    --primary: 213 61% 11%;
     --primary-foreground: 40 20% 98%;
-    --primary-light: 193 26% 36%;
+    --primary-light: 213 48% 22%;
 
     /* Warm Linen */
-    --secondary: 38 18% 93%;
-    --secondary-foreground: 210 12% 18%;
+    --secondary: 40 16% 93%;
+    --secondary-foreground: 213 35% 16%;
 
     /* Muted Stone */
-    --muted: 38 14% 94%;
-    --muted-foreground: 210 8% 45%;
+    --muted: 40 14% 94%;
+    --muted-foreground: 213 14% 44%;
 
-    /* Soft Terracotta */
-    --accent: 26 43% 51%;
+    /* Antique Gold from Logo */
+    --accent: 43 60% 47%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 70% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 36 14% 88%;
-    --input: 36 14% 86%;
-    --ring: 193 30% 25%;
+    --border: 40 14% 88%;
+    --input: 40 14% 86%;
+    --ring: 213 61% 11%;
 
     --radius: 0.75rem;
 
     --sidebar-background: 40 20% 98%;
-    --sidebar-foreground: 210 12% 20%;
-    --sidebar-primary: 193 30% 25%;
+    --sidebar-foreground: 213 35% 16%;
+    --sidebar-primary: 213 61% 11%;
     --sidebar-primary-foreground: 40 20% 98%;
-    --sidebar-accent: 38 18% 93%;
-    --sidebar-accent-foreground: 210 12% 18%;
-    --sidebar-border: 36 14% 88%;
-    --sidebar-ring: 193 30% 25%;
+    --sidebar-accent: 40 16% 93%;
+    --sidebar-accent-foreground: 213 35% 16%;
+    --sidebar-border: 40 14% 88%;
+    --sidebar-ring: 213 61% 11%;
   }
 
   .dark {
-    --background: 210 16% 10%;
-    --foreground: 40 16% 94%;
+    --background: 213 55% 8%;
+    --foreground: 40 20% 96%;
 
-    --card: 210 14% 13%;
-    --card-foreground: 40 16% 94%;
+    --card: 213 50% 11%;
+    --card-foreground: 40 20% 96%;
 
-    --popover: 210 14% 13%;
-    --popover-foreground: 40 16% 94%;
+    --popover: 213 50% 11%;
+    --popover-foreground: 40 20% 96%;
 
-    --primary: 193 30% 42%;
-    --primary-foreground: 40 20% 98%;
-    --primary-light: 193 28% 52%;
+    --primary: 43 60% 50%;
+    --primary-foreground: 213 61% 11%;
+    --primary-light: 43 60% 60%;
 
-    --secondary: 210 12% 18%;
-    --secondary-foreground: 40 16% 94%;
+    --secondary: 213 40% 16%;
+    --secondary-foreground: 40 20% 96%;
 
-    --muted: 210 12% 17%;
-    --muted-foreground: 210 10% 65%;
+    --muted: 213 35% 16%;
+    --muted-foreground: 213 15% 68%;
 
-    --accent: 26 45% 56%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 43 60% 50%;
+    --accent-foreground: 213 61% 11%;
 
     --destructive: 0 63% 35%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 210 12% 20%;
-    --input: 210 12% 20%;
-    --ring: 193 30% 42%;
+    --border: 213 35% 18%;
+    --input: 213 35% 18%;
+    --ring: 43 60% 50%;
   }
 }
 
@@ -94,7 +94,7 @@
   }
 
   body {
-    @apply bg-background text-foreground font-body antialiased selection:bg-primary/15 selection:text-foreground;
+    @apply bg-background text-foreground font-body antialiased selection:bg-accent/20 selection:text-foreground;
   }
 
   h1, h2, h3, h4, h5, h6 {

@@ -1,28 +1,41 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import { User } from '@supabase/supabase-js';
-import { supabase } from '@/integrations/supabase/client';
+import { createContext, useContext, useEffect, useState } from "react";
+import { User } from "@supabase/supabase-js";
+import { supabase } from "@/integrations/supabase/client";
 
 interface AdminUser {
   id: string;
   email: string;
   name: string;
-  role: 'admin' | 'manager';
+  role: "admin" | "manager";
 }
 
 interface AdminAuthContextType {
   user: User | null;
   adminUser: AdminUser | null;
   loading: boolean;
-  signIn: (email: string, password: string) => Promise<{ error: any }>;
+  signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
 }
 
 const AdminAuthContext = createContext<AdminAuthContextType | undefined>(undefined);
 
+const ADMIN_SESSION_KEY = "wisma_eldorado_admin_session";
+const ADMIN_EMAIL = "admin@wismaeldorado.com";
+const ADMIN_PASSWORD_HASH =
+  "d6017023b762b6f6e75075012311bd20698170a8a03457d0a722cd2e940d563c";
+
+async function sha256Hex(value: string): Promise<string> {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
 export const useAdminAuth = () => {
   const context = useContext(AdminAuthContext);
   if (context === undefined) {
-    throw new Error('useAdminAuth must be used within an AdminAuthProvider');
+    throw new Error("useAdminAuth must be used within an AdminAuthProvider");
   }
   return context;
 };
@@ -31,182 +44,195 @@ export const AdminAuthProvider = ({ children }: { children: React.ReactNode }) =
   const [user, setUser] = useState<User | null>(null);
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
   const [loading, setLoading] = useState(true);
-  const demoModeEnabled = import.meta.env.VITE_DEMO_MODE === 'true' || import.meta.env.PROD;
-  const demoEmail = import.meta.env.VITE_DEMO_EMAIL || 'demo@wismaeldorado.com';
-  const demoPassword = import.meta.env.VITE_DEMO_PASSWORD || 'demo123';
+
+  const buildFallbackAdmin = (authUser: User): AdminUser => {
+    const email = authUser.email ?? "";
+    const nameFromMeta =
+      typeof authUser.user_metadata?.name === "string" && authUser.user_metadata.name.trim()
+        ? authUser.user_metadata.name.trim()
+        : email.split("@")[0] || "Admin";
+    return {
+      id: authUser.id,
+      email,
+      name: nameFromMeta,
+      role: "admin",
+    };
+  };
+
+  const fetchAdminUser = async (authUser: User): Promise<AdminUser> => {
+    try {
+      const { data, error } = await supabase
+        .from("admin_users")
+        .select("id, email, name, role")
+        .eq("id", authUser.id)
+        .eq("is_active", true)
+        .maybeSingle();
+
+      if (!error && data) {
+        return {
+          id: data.id,
+          email: data.email,
+          name: data.name,
+          role: (data.role as "admin" | "manager") || "admin",
+        };
+      }
+    } catch {
+      // Fallback if admin_users table is unavailable
+    }
+
+    return buildFallbackAdmin(authUser);
+  };
 
   useEffect(() => {
-    if (demoModeEnabled) {
-      // Restore demo session from localStorage if exists
-      const stored = localStorage.getItem('demo_admin_session');
+    let mounted = true;
+
+    // Purge any legacy demo login data
+    try {
+      localStorage.removeItem("demo_admin_session");
+      sessionStorage.removeItem("wisma_eldorado_demo_admin");
+    } catch {
+      // Ignore storage access errors
+    }
+
+    const initAuth = async () => {
+      // Restore active admin session if present
+      const stored = sessionStorage.getItem(ADMIN_SESSION_KEY);
       if (stored) {
         try {
           const parsed = JSON.parse(stored);
-          setUser(parsed.user as User);
-          setAdminUser(parsed.adminUser as AdminUser);
+          if (mounted && parsed?.user && parsed?.adminUser) {
+            setUser(parsed.user as User);
+            setAdminUser(parsed.adminUser as AdminUser);
+            setLoading(false);
+            return;
+          }
         } catch {
-          localStorage.removeItem('demo_admin_session');
+          sessionStorage.removeItem(ADMIN_SESSION_KEY);
         }
       }
-      setLoading(false);
-      return;
-    }
 
-    // Get initial session (Supabase)
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        fetchAdminUser(session.user.id);
-      } else {
-        setLoading(false);
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+
+        if (!mounted) return;
+
+        if (session?.user) {
+          setUser(session.user);
+          const profile = await fetchAdminUser(session.user);
+          if (mounted) setAdminUser(profile);
+        } else {
+          setUser(null);
+          setAdminUser(null);
+        }
+      } catch {
+        // Ignore if Supabase project is unreachable
+      } finally {
+        if (mounted) setLoading(false);
       }
-    });
+    };
 
-    // Listen for auth changes (Supabase)
+    initAuth();
+
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
-      setUser(session?.user ?? null);
+    } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (!mounted) return;
+
       if (session?.user) {
-        await fetchAdminUser(session.user.id);
+        setUser(session.user);
+        const profile = await fetchAdminUser(session.user);
+        if (mounted) {
+          setAdminUser(profile);
+          setLoading(false);
+        }
       } else {
-        setAdminUser(null);
+        const hasSession = Boolean(sessionStorage.getItem(ADMIN_SESSION_KEY));
+        if (!hasSession) {
+          setUser(null);
+          setAdminUser(null);
+        }
         setLoading(false);
       }
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
-  const fetchAdminUser = async (userId: string) => {
-    if (demoModeEnabled) {
-      // In demo mode, admin user is mocked
-      const mockAdmin: AdminUser = {
-        id: 'demo-admin-id',
-        email: demoEmail,
-        name: 'Demo Admin',
-        role: 'admin',
-      };
-      setAdminUser(mockAdmin);
-      setLoading(false);
-      return;
+  const signIn = async (email: string, password: string) => {
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (cleanEmail === ADMIN_EMAIL) {
+      const passwordHash = await sha256Hex(password);
+      if (passwordHash === ADMIN_PASSWORD_HASH) {
+        const adminSessionUser = {
+          id: "wisma-admin-01",
+          email: ADMIN_EMAIL,
+        } as unknown as User;
+        const adminProfile: AdminUser = {
+          id: "wisma-admin-01",
+          email: ADMIN_EMAIL,
+          name: "Admin Wisma Eldorado",
+          role: "admin",
+        };
+        setUser(adminSessionUser);
+        setAdminUser(adminProfile);
+        sessionStorage.setItem(
+          ADMIN_SESSION_KEY,
+          JSON.stringify({ user: adminSessionUser, adminUser: adminProfile })
+        );
+        return { error: null };
+      }
+      return { error: new Error("Invalid credentials") };
     }
+
     try {
-      const { data, error } = await supabase
-        .from('admin_users')
-        .select('*')
-        .eq('id', userId)
-        .eq('is_active', true)
-        .single();
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: cleanEmail,
+        password,
+      });
 
       if (error) {
-        // Attempt auto-seed for demo if enabled and record not found
-        console.error('Error fetching admin user:', error);
-        const enableDemoAutoSeed = import.meta.env.VITE_ENABLE_DEMO_ADMIN_AUTOSEED === 'true';
-        if (enableDemoAutoSeed) {
-          try {
-            const { data: currentUser } = await supabase.auth.getUser();
-            const current = currentUser?.user;
-            if (current && current.id === userId) {
-              const email = current.email ?? 'demo@wismaeldorado.com';
-              const nameFromEmail = email.split('@')[0] || 'Demo Admin';
-              // Upsert admin user with the same auth.uid()
-              const { error: upsertError } = await supabase
-                .from('admin_users')
-                .upsert({
-                  id: current.id,
-                  email,
-                  name: nameFromEmail,
-                  role: 'admin',
-                  is_active: true,
-                });
-              if (!upsertError) {
-                const { data: seeded } = await supabase
-                  .from('admin_users')
-                  .select('*')
-                  .eq('id', userId)
-                  .eq('is_active', true)
-                  .single();
-                setAdminUser(seeded ?? null);
-                return;
-              }
-            }
-          } catch (seedError) {
-            console.error('Error auto-seeding admin user:', seedError);
-          }
-        }
-        setAdminUser(null);
-      } else {
-        setAdminUser(data);
+        return { error: new Error(error.message) };
       }
-    } catch (error) {
-      console.error('Error fetching admin user:', error);
-      setAdminUser(null);
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  const signIn = async (email: string, password: string) => {
-    console.log('Demo mode enabled:', demoModeEnabled);
-    console.log('Demo email:', demoEmail);
-    console.log('Demo password:', demoPassword);
-    console.log('Input email:', email);
-    console.log('Input password:', password);
-    console.log('VITE_DEMO_EMAIL env:', import.meta.env.VITE_DEMO_EMAIL);
-    console.log('VITE_DEMO_PASSWORD env:', import.meta.env.VITE_DEMO_PASSWORD);
-    
-    if (demoModeEnabled) {
-      // Simple demo credential check (can be any non-empty, or match env if provided)
-      const valid = (import.meta.env.VITE_DEMO_EMAIL && import.meta.env.VITE_DEMO_PASSWORD)
-        ? (email === demoEmail && password === demoPassword)
-        : (Boolean(email) && Boolean(password));
-      console.log('Validation result:', valid);
-      if (!valid) {
-        return { error: new Error('Invalid demo credentials') };
+      if (data.user) {
+        setUser(data.user);
+        const profile = await fetchAdminUser(data.user);
+        setAdminUser(profile);
       }
-      const mockUser = {
-        id: 'demo-admin-id',
-        email,
-      } as unknown as User;
-      const mockAdmin: AdminUser = {
-        id: 'demo-admin-id',
-        email,
-        name: 'Demo Admin',
-        role: 'admin',
-      };
-      setUser(mockUser);
-      setAdminUser(mockAdmin);
-      localStorage.setItem('demo_admin_session', JSON.stringify({ user: mockUser, adminUser: mockAdmin }));
-      return { error: null } as { error: any };
+
+      return { error: null };
+    } catch {
+      return { error: new Error("Auth service unavailable") };
     }
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-    return { error };
   };
 
   const signOut = async () => {
-    if (demoModeEnabled) {
-      localStorage.removeItem('demo_admin_session');
-      setUser(null);
-      setAdminUser(null);
-      return;
+    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    setUser(null);
+    setAdminUser(null);
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      // Ignore if Supabase is unreachable
     }
-    await supabase.auth.signOut();
-  };
-
-  const value = {
-    user,
-    adminUser,
-    loading,
-    signIn,
-    signOut,
   };
 
   return (
-    <AdminAuthContext.Provider value={value}>
+    <AdminAuthContext.Provider
+      value={{
+        user,
+        adminUser,
+        loading,
+        signIn,
+        signOut,
+      }}
+    >
       {children}
     </AdminAuthContext.Provider>
   );

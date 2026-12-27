@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Phone, Mail, MapPin, Facebook, Instagram, ArrowUpRight } from "lucide-react";
+import { WismaFooterLogo } from "@/components/BrandLogo";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getTranslations } from "@/lib/translations";
 
@@ -8,24 +9,12 @@ const Footer = () => {
   const t = getTranslations(lang);
 
   return (
-    <footer className="bg-[#14171A] text-[#EAE6DF] pt-16 pb-10 border-t border-white/10">
+    <footer className="bg-[#0B1B2E] text-[#EAE6DF] pt-16 pb-10 border-t border-white/10">
       <div className="container mx-auto px-4 md:px-6">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
           {/* Brand Column */}
           <div className="md:col-span-5">
-            <div className="flex items-center gap-3 mb-5">
-              <div className="w-10 h-10 rounded-full bg-accent/15 border border-accent/40 flex items-center justify-center font-heading font-bold text-accent">
-                WE
-              </div>
-              <div>
-                <span className="font-heading font-semibold text-xl tracking-tight block">
-                  Wisma Eldorado
-                </span>
-                <span className="text-[10px] uppercase tracking-[0.22em] text-white/50">
-                  {t.hero.eyebrow}
-                </span>
-              </div>
-            </div>
+            <WismaFooterLogo className="mb-5" />
             <p className="text-sm text-white/65 max-w-sm leading-relaxed mb-6">
               {t.footer.description}
             </p>
