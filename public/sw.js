@@ -1,4 +1,4 @@
-const CACHE_NAME = "wisma-eldorado-v1";
+const CACHE_NAME = "wisma-eldorado-v2";
 const PRECACHE_URLS = [
   "/",
   "/manifest.webmanifest",

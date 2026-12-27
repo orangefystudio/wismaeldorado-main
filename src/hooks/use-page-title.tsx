@@ -107,6 +107,19 @@ const usePageTitle = () => {
       document.head.appendChild(canonical);
     }
     canonical.setAttribute('href', `${BASE_URL}${pathname === '/' ? '/' : pathname}`);
+
+    // Scope PWA manifest strictly to /admin routes
+    let manifestLink = document.querySelector('link[rel="manifest"]');
+    if (isAdmin) {
+      if (!manifestLink) {
+        manifestLink = document.createElement('link');
+        manifestLink.setAttribute('rel', 'manifest');
+        manifestLink.setAttribute('href', '/manifest.webmanifest');
+        document.head.appendChild(manifestLink);
+      }
+    } else if (manifestLink) {
+      manifestLink.remove();
+    }
   }, [location.pathname, lang]);
 };
 
