@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AdminAuthProvider } from "@/contexts/AdminAuthContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import { PwaInstallPrompt } from "@/components/PwaInstallPrompt";
 import usePageTitle from "./hooks/use-page-title";
 import Index from "./pages/Index";
 
@@ -66,6 +67,7 @@ const App = () => {
             <AdminAuthProvider>
               <Toaster />
               <Sonner />
+              <PwaInstallPrompt />
               <BrowserRouter
                 future={{
                   v7_startTransition: true,

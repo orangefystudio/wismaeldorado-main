@@ -99,7 +99,7 @@ const FinancialReports = () => {
             Ringkasan pendapatan &amp; pemesanan dari Google Sheets / penyimpanan lokal
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Select value={period} onValueChange={setPeriod}>
             <SelectTrigger className="w-36 h-10 rounded-xl bg-card">
               <SelectValue />

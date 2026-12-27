@@ -1,0 +1,47 @@
+{
+  "name": "Wisma Eldorado Waingapu",
+  "short_name": "Wisma Eldorado",
+  "description": "Penginapan nyaman dan terjangkau di pusat Kota Waingapu, Sumba Timur. Pesan kamar online dengan mudah.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B1B2E",
+  "theme_color": "#0B1B2E",
+  "lang": "id",
+  "categories": ["travel", "hospitality"],
+  "icons": [
+    {
+      "src": "/WismaEldorado-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Pesan Kamar",
+      "short_name": "Booking",
+      "url": "/booking",
+      "icons": [{ "src": "/WismaEldorado-logo.png", "sizes": "512x512" }]
+    },
+    {
+      "name": "Lihat Kamar",
+      "short_name": "Kamar",
+      "url": "/rooms",
+      "icons": [{ "src": "/WismaEldorado-logo.png", "sizes": "512x512" }]
+    },
+    {
+      "name": "Kontak & Lokasi",
+      "short_name": "Kontak",
+      "url": "/contact",
+      "icons": [{ "src": "/WismaEldorado-logo.png", "sizes": "512x512" }]
+    }
+  ]
+}

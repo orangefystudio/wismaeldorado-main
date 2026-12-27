@@ -286,8 +286,8 @@ const AdminDashboard = () => {
             sidebarCollapsed ? "lg:ml-[76px]" : "lg:ml-64"
           }`}
         >
-          {/* Top Bar — exact h-16 (64px) flush with sidebar header */}
-          <header className="sticky top-0 z-30 bg-card/95 backdrop-blur-md border-b border-border px-4 h-16 box-border lg:px-8 flex items-center justify-between gap-4">
+        {/* Top Bar — exact h-16 (64px) flush with sidebar header */}
+        <header className="sticky top-0 z-30 bg-card/95 backdrop-blur-md border-b border-border px-4 h-16 box-border lg:px-8 flex items-center justify-between gap-3 pt-[env(safe-area-inset-top)]">
             <div className="flex items-center gap-3">
               {/* Mobile Sidebar Toggle */}
               <Button
@@ -356,8 +356,8 @@ const AdminDashboard = () => {
             </div>
           </header>
 
-          {/* Animated Tab Content */}
-          <main className="p-4 lg:p-8">
+          {/* Animated Tab Content (extra bottom padding on phone/tablet for bottom app bar) */}
+          <main className="p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-8">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeTab}
@@ -371,6 +371,47 @@ const AdminDashboard = () => {
             </AnimatePresence>
           </main>
         </div>
+
+        {/* Phone & Tablet Bottom App Navigation Bar (App Mode) */}
+        <nav
+          aria-label="Mobile dashboard navigation"
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-xl border-t border-border shadow-[0_-4px_20px_-6px_rgba(0,0,0,0.08)] pb-[env(safe-area-inset-bottom)]"
+        >
+          <div className="grid grid-cols-5 h-16 max-w-xl mx-auto px-1">
+            {[
+              { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+              { id: "bookings", label: "Pesanan", icon: Calendar },
+              { id: "rooms", label: "Kamar", icon: Bed },
+              { id: "reports", label: "Laporan", icon: BarChart3 },
+            ].map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id)}
+                  className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
+                    isActive
+                      ? "text-primary font-semibold"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Icon
+                    className={`w-5 h-5 ${isActive ? "text-[#C59B33]" : ""}`}
+                  />
+                  <span className="truncate max-w-full px-1">{item.label}</span>
+                </button>
+              );
+            })}
+            <button
+              onClick={() => setSidebarOpen(true)}
+              className="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <Menu className="w-5 h-5" />
+              <span>Lainnya</span>
+            </button>
+          </div>
+        </nav>
       </div>
     </TooltipProvider>
   );
